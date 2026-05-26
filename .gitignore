@@ -1,0 +1,24 @@
+# Dependencies
+/node_modules/
+/vendor/
+
+# Build artifacts
+/build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Test artifacts
+/tests/e2e/test-results/
+/tests/e2e/playwright-report/
+/tests/e2e/.cache/
+
+# Local env
+.env
+.env.local

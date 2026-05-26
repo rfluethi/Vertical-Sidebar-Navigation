@@ -1,0 +1,405 @@
+/*!
+ * Vertical Sidebar Navigation — frontend styles
+ *
+ * Iteration 1: static CSS layout. The "Vertical Sidebar" block style adds
+ * the class `is-style-vsn-sidebar` somewhere on the navigation block.
+ * core/navigation in `is-responsive` mode places it on the inner <ul>;
+ * older or non-responsive layouts place it on the outer <nav>. All
+ * selectors below anchor on `:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)` directly so they
+ * work in both cases.
+ *
+ * Submenus are hidden by default; interactivity (toggle, auto-open path,
+ * mobile push-down) lands in iterations 2–4.
+ *
+ * All colors are expressed via --vsn-* custom properties with theme.json
+ * fallbacks (--wp--preset--color--*) and `currentcolor` as the last resort.
+ */
+
+/* -----------------------------------------------------------------------
+ * Custom properties
+ *
+ * Inherited by all descendants of the styled element so the variables are
+ * available to items, links, and the arrow pseudo-element.
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) {
+	/* Colors — fallback chain tries `primary`, then `accent-2` (our
+	 * preferred default — `accent-1` is often a loud yellow/orange in
+	 * stock palettes that is hard to read as an active-state highlight),
+	 * then `accent-1` / `accent` / `--wp--style--color--link` / contrast,
+	 * and finally `currentcolor`. This covers the preset slugs in Twenty
+	 * Twenty-{Three,Four,Five}, most third-party block themes, and
+	 * degrades to the inherited text colour as a last resort. */
+	--vsn-color-text: var( --wp--preset--color--foreground, var( --wp--preset--color--contrast, currentcolor ) );
+	--vsn-color-text-hover: var( --wp--preset--color--primary, var( --wp--preset--color--accent-2, var( --wp--preset--color--accent-1, var( --wp--preset--color--accent, var( --wp--style--color--link, currentcolor ) ) ) ) );
+	--vsn-color-active: var( --wp--preset--color--primary, var( --wp--preset--color--accent-2, var( --wp--preset--color--accent-1, var( --wp--preset--color--accent, var( --wp--style--color--link, currentcolor ) ) ) ) );
+	--vsn-color-bg: transparent;
+	--vsn-color-focus-ring: var( --vsn-color-text-hover );
+	--vsn-arrow-color: currentcolor;
+
+	/* Layout */
+	--vsn-indent: 1rem;
+	--vsn-row-gap: 0.25rem;
+	--vsn-link-padding-block: 0.125em;
+	--vsn-link-padding-inline: 0;
+	--vsn-arrow-size: 0.75em;
+	--vsn-arrow-gap: 0.4em;
+
+	/* Motion */
+	--vsn-transition: 200ms ease;
+
+	/* Typography */
+	--vsn-active-font-weight: 700;
+
+	background: var( --vsn-color-bg );
+}
+
+/* -----------------------------------------------------------------------
+ * Top-level list
+ *
+ * First selector: style on the <ul> itself (core/navigation responsive mode).
+ * Second selector: style on the <nav>; the <ul> is a descendant.
+ * -------------------------------------------------------------------- */
+
+ul:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar),
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__container {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: var( --vsn-row-gap );
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Submenu visibility — both `display` AND `visibility` AND `opacity` are
+ * forced, because core/navigation hides submenus with `visibility:hidden`
+ * + `opacity:0` (not just `display:none`). Overriding only `display` is
+ * not enough: the submenu would be in the layout but invisible.
+ *
+ * Specificity is bumped to (0, 4+, 0) via `:not(.vsn-open)` and the
+ * extra qualifying classes so we win against core's `:hover`,
+ * `:focus-within`, and `[aria-expanded="true"]` show-rules, which run at
+ * (0, 3, 1). Rules are ordered by ascending specificity to satisfy
+ * stylelint's no-descending-specificity rule. */
+
+/* Layout reset for ALL submenu containers (hidden or visible).
+ * `position:static` neutralizes core's absolute popout positioning.
+ * border / background / box-shadow with !important strip the default
+ * card-style chrome that core adds in popout/responsive mode.
+ * Specificity (0, 2, 0). */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container {
+	position: static !important;
+	flex-direction: column;
+	gap: var( --vsn-row-gap );
+	width: auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	padding-inline-start: var( --vsn-indent );
+	list-style: none;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Strip default chrome from items inside submenus too. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Hidden state — every submenu container whose parent <li> does NOT
+ * carry `vsn-open`. Specificity (0, 4, 0). */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child:not(.vsn-open) > .wp-block-navigation__submenu-container {
+	display: none !important;
+	visibility: hidden !important;
+	opacity: 0 !important;
+}
+
+/* Open state — revealed when the parent <li> carries `vsn-open` (set
+ * by JS on click in iter 2, on auto-open of the current path in iter 3).
+ * Specificity (0, 4, 0).
+ *
+ * In addition to the container itself we also force visibility on every
+ * descendant. core/navigation hides not just the container but also
+ * individual items, links, and labels via `visibility:hidden`,
+ * `opacity:0`, and `clip: rect(0 0 0 0)`. Without overriding all of
+ * those, the container ends up visible (a thin empty box) but its
+ * contents stay invisible. Each rule below targets a different layer.
+ */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container {
+	display: flex !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	max-height: none !important;
+	height: auto !important;
+	pointer-events: auto !important;
+	clip: auto !important;
+	clip-path: none !important;
+	overflow: visible !important;
+}
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
+	visibility: visible !important;
+	opacity: 1 !important;
+	clip: auto !important;
+	clip-path: none !important;
+	overflow: visible !important;
+}
+
+/* Width / wrapping reset on every item inside any submenu container.
+ * core/navigation styles items inside submenus with effectively zero
+ * width (so they collapse when hidden); when our visibility override
+ * makes them visible, the zero width causes per-character text wrap.
+ * Force full-width items, no character break, and let the content box
+ * size naturally. Applies regardless of vsn-open state because the
+ * items above (when visible at all) need correct layout. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	white-space: normal !important;
+	word-break: normal !important;
+	overflow-wrap: normal !important;
+}
+
+/* Submenu containers and the items inside should fill the available
+ * inline space of their parent. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+	width: 100% !important;
+	min-width: 100% !important;
+}
+
+/* Belt-and-suspenders against the specific selectors core uses to reveal
+ * submenus on hover / focus-within / aria-expanded. We re-declare hidden
+ * in each of those scenarios when our `vsn-open` class is absent.
+ * Specificity (0, 5, 0) and (0, 6, 0) — written last so they win over the
+ * open-state rule above only when vsn-open is missing. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child:not(.vsn-open):hover > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child:not(.vsn-open):focus-within > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child:not(.vsn-open) > .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
+	display: none !important;
+	visibility: hidden !important;
+	opacity: 0 !important;
+}
+
+/* -----------------------------------------------------------------------
+ * List items
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item {
+	position: relative;
+	display: block;
+}
+
+/* -----------------------------------------------------------------------
+ * Link / button content
+ *
+ * core/navigation uses both <a> elements (for leaf links) and <button>
+ * elements (for items that toggle a submenu). Both get the
+ * .wp-block-navigation-item__content class. The button needs a reset
+ * because browsers give buttons a default border, background, and font.
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item__content {
+	display: inline-flex;
+	align-items: center;
+	gap: var( --vsn-arrow-gap );
+	padding: var( --vsn-link-padding-block ) var( --vsn-link-padding-inline );
+	color: var( --vsn-color-text );
+	background: transparent;
+	border: 0;
+	outline: 0;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item__content:hover,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item__content:focus-visible {
+	color: var( --vsn-color-text-hover );
+}
+
+/* Reset any browser- or core-supplied focus outline. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item__content:focus {
+	outline: 0;
+}
+
+/* Add a clean focus ring for keyboard navigation only. :focus-visible
+ * comes after :focus so it wins source-order when both apply. */
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item__content:focus-visible {
+	outline: 2px solid var( --vsn-color-focus-ring );
+	outline-offset: 2px;
+}
+
+/* -----------------------------------------------------------------------
+ * Active state
+ *
+ * core/navigation sets .current-menu-item on the <li> matching the
+ * current URL. For custom links and some edge cases it may set
+ * aria-current="page" on the link itself instead.
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .current-menu-item > .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .current-menu-item > a.wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) [aria-current="page"],
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) [aria-current="page"] .wp-block-navigation-item__content {
+	color: var( --vsn-color-active );
+	font-weight: var( --vsn-active-font-weight );
+}
+
+/* -----------------------------------------------------------------------
+ * Arrow indicator
+ *
+ * Placed on the <li class="has-child"> via ::before so it sits to the
+ * left of the link text and rotates 90° when the parent is .vsn-open
+ * (toggled by JS in iteration 2).
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child > .wp-block-navigation-item__content::before {
+	content: "";
+	display: inline-block;
+	flex: 0 0 auto;
+	width: var( --vsn-arrow-size );
+	height: var( --vsn-arrow-size );
+	background-color: var( --vsn-arrow-color );
+	-webkit-mask: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M2 1l4 3-4 3z'/></svg>" ) center / contain no-repeat;
+	mask: url( "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M2 1l4 3-4 3z'/></svg>" ) center / contain no-repeat;
+	transition: transform var( --vsn-transition );
+}
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child.vsn-open > .wp-block-navigation-item__content::before {
+	transform: rotate( 90deg );
+}
+
+/* -----------------------------------------------------------------------
+ * Hide core's built-in submenu chevron icon
+ *
+ * core/navigation renders its own SVG arrow inside
+ * .wp-block-navigation__submenu-icon. We hide it because we provide our
+ * own ::before arrow.
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__submenu-icon,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) svg.wp-block-navigation__submenu-icon,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) [class*="submenu-icon"] {
+	display: none !important;
+}
+
+/* -----------------------------------------------------------------------
+ * Neutralize core's responsive (off-canvas) container chrome
+ *
+ * Iteration 4 will replace the responsive mechanism entirely. For iter 1
+ * we keep its DOM in place but force it back into the normal document
+ * flow so it doesn't affect layout.
+ * -------------------------------------------------------------------- */
+
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__responsive-container,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__responsive-dialog,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__responsive-close,
+:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation__responsive-container-content {
+	display: block !important;
+	position: static !important;
+	background: transparent !important;
+	padding: 0 !important;
+	width: auto;
+	height: auto;
+	max-height: none;
+	overflow: visible;
+	visibility: visible;
+	opacity: 1;
+}
+
+/* -----------------------------------------------------------------------
+ * Iteration 4 — mobile push-down hamburger
+ *
+ * On viewports below the mobile breakpoint, the navigation collapses
+ * to zero height and a hamburger button (injected by frontend.js)
+ * appears in its place. Clicking the burger expands the navigation,
+ * pushing whatever follows in the document flow further down — no
+ * overlay, no body scroll lock.
+ *
+ * Core/navigation's own responsive (off-canvas) open/close buttons are
+ * suppressed in the mobile media query so we don't have two burgers.
+ * -------------------------------------------------------------------- */
+
+/* Mobile burger button — hidden on desktop. */
+.vsn-mobile-burger {
+	display: none;
+	background: transparent;
+	border: 0;
+	padding: 0.5em 0;
+	color: var( --vsn-color-text );
+	cursor: pointer;
+	line-height: 0;
+}
+
+.vsn-mobile-burger:hover {
+	color: var( --vsn-color-text-hover );
+}
+
+.vsn-mobile-burger:focus {
+	outline: 0;
+}
+
+.vsn-mobile-burger:focus-visible {
+	outline: 2px solid var( --vsn-color-focus-ring );
+	outline-offset: 2px;
+}
+
+/* Mobile breakpoint — hardcoded 782px to align with the WP admin
+ * breakpoint. Theme authors who want a different breakpoint can
+ * write their own media-query override against `.vsn-mobile-target`
+ * and `.vsn-mobile-burger`. */
+@media ( max-width: 781px ) {
+
+	.vsn-mobile-burger {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* Hide core/navigation's own off-canvas open/close buttons in mobile.
+	 * Uses :has() to scope to navigations that contain our styled UL. */
+	.wp-block-navigation:has( :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) ) .wp-block-navigation__responsive-container-open,
+	.wp-block-navigation:has( :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) ) .wp-block-navigation__responsive-container-close {
+		display: none !important;
+	}
+
+	/* Force core's responsive container chrome to be displayed in flow on
+	 * mobile too. Without this, core's mobile CSS sets `display:none` on
+	 * the container when its `is-menu-open` class is absent, which would
+	 * leave our nav permanently empty no matter how much we expand the
+	 * outer wrapper. */
+	.vsn-mobile-target .wp-block-navigation__responsive-container,
+	.vsn-mobile-target .wp-block-navigation__responsive-dialog,
+	.vsn-mobile-target .wp-block-navigation__responsive-close,
+	.vsn-mobile-target .wp-block-navigation__responsive-container-content {
+		display: block !important;
+		position: static !important;
+		visibility: visible !important;
+		opacity: 1 !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+
+	/* Default mobile state — navigation collapsed to zero height,
+	 * pushing the rest of the column above into a single visible burger. */
+	.vsn-mobile-target {
+		max-height: 0;
+		overflow: hidden;
+		transition: max-height var( --vsn-transition );
+	}
+
+	/* Open state — navigation expanded, content below moves down. */
+	.vsn-mobile-target.vsn-mobile-open {
+		max-height: 100vh;
+	}
+}

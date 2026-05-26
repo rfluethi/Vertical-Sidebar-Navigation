@@ -1,0 +1,36 @@
+# Files & folders excluded from the distributed ZIP.
+# Used by bin/build-zip.sh.
+
+# VCS / IDE
+.git
+.github
+.idea
+.vscode
+.DS_Store
+
+# Dev tooling
+.gitignore
+.distignore
+.editorconfig
+.eslintrc.json
+.stylelintrc.json
+.markdownlint.json
+.wp-env.json
+composer.json
+composer.lock
+package.json
+package-lock.json
+phpcs.xml.dist
+phpunit.xml.dist
+
+# Dev directories
+node_modules
+vendor
+build
+bin
+tests
+.wordpress-org
+
+# GitHub-only docs
+README.md
+CONTRIBUTING.md

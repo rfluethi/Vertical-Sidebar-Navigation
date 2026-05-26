@@ -1,0 +1,33 @@
+/*!
+ * Vertical Sidebar Navigation — editor-only style tweaks
+ *
+ * The bulk of the styling lives in frontend.css and is loaded both on the
+ * frontend and inside the block-editor iframe (via `enqueue_block_assets`).
+ * This file only carries small adjustments that should apply ONLY when the
+ * block is being edited.
+ *
+ * The block-editor wraps each block with a `block-editor-block-list__block`
+ * container that adds its own padding, focus outlines, and selection
+ * affordances. Some of those interfere visually with the vertical sidebar
+ * preview; we relax them here so the preview is closer to the frontend.
+ */
+
+/* Inside the editor, every navigation item is also a "block" with its own
+ * selection chrome. Force the focus outline off when the item is just hovered
+ * (the editor itself adds a separate selection ring on click). */
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item:focus,
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .wp-block-navigation-item:hover {
+	outline: 0;
+}
+
+/* The editor frequently injects a placeholder "Add menu items" UI inside
+ * empty navigation blocks. Make sure our vertical layout doesn't squash it. */
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .components-placeholder {
+	max-width: 100%;
+}
+
+/* In the editor, item URLs are dummy/empty — the auto-open path mechanism
+ * doesn't fire, so no submenu opens. That is expected for a static preview.
+ * Authors who want to preview a deeper submenu can manually click the toggle
+ * (Pattern B) or apply `.vsn-open` via the block's "Advanced -> Additional
+ * CSS class(es)" field for review purposes. */

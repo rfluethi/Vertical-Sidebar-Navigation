@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Build and publish ZIP
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify version consistency
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          README_VERSION=$( grep -E '^Stable tag:' readme.txt | head -n1 | sed -E 's/^Stable tag:[[:space:]]*//' | tr -d '[:space:]' )
+          PHP_VERSION=$( grep -E '^[[:space:]]*\*[[:space:]]*Version:' vertical-sidebar-navigation.php | head -n1 | sed -E 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//' | tr -d '[:space:]' )
+          echo "Tag:       v${TAG}"
+          echo "readme:    ${README_VERSION}"
+          echo "php hdr:   ${PHP_VERSION}"
+          if [ "${TAG}" != "${README_VERSION}" ] || [ "${TAG}" != "${PHP_VERSION}" ]; then
+            echo "ERROR: version mismatch between tag, readme.txt, and PHP header." >&2
+            exit 1
+          fi
+
+      - name: Build ZIP
+        run: bash bin/build-zip.sh
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/vertical-sidebar-navigation-*.zip
+          generate_release_notes: true
