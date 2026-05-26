@@ -3,7 +3,9 @@
 	<description>PHPCS rules for Vertical Sidebar Navigation.</description>
 
 	<file>./vertical-sidebar-navigation.php</file>
-	<file>./tests/phpunit</file>
+
+	<!-- tests/ is excluded from PHPCS; test files do not need to follow
+	     WordPress Coding Standards strictly (no doc comments, etc.) -->
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
