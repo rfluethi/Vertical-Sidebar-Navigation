@@ -23,6 +23,7 @@
  * -------------------------------------------------------------------- */
 
 :is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) {
+
 	/* Colors — fallback chain tries `primary`, then `accent-2` (our
 	 * preferred default — `accent-1` is often a loud yellow/orange in
 	 * stock palettes that is hard to read as an active-state highlight),
