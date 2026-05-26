@@ -5,6 +5,9 @@
  * @package Vsn
  */
 
+/**
+ * Test class for the plugin bootstrap.
+ */
 class Test_Plugin extends WP_UnitTestCase {
 
 	/**
