@@ -15,14 +15,14 @@
 /* Inside the editor, every navigation item is also a "block" with its own
  * selection chrome. Force the focus outline off when the item is just hovered
  * (the editor itself adds a separate selection ring on click). */
-.editor-styles-wrapper .is-style-vsn-sidebar .wp-block-navigation-item:focus,
-.editor-styles-wrapper .is-style-vsn-sidebar .wp-block-navigation-item:hover {
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item:focus,
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item:hover {
 	outline: 0;
 }
 
 /* The editor frequently injects a placeholder "Add menu items" UI inside
  * empty navigation blocks. Make sure our vertical layout doesn't squash it. */
-.editor-styles-wrapper .is-style-vsn-sidebar .components-placeholder {
+.editor-styles-wrapper :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .components-placeholder {
 	max-width: 100%;
 }
 

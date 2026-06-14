@@ -87,11 +87,13 @@ function vsn_admin_notice_classic_theme() {
 add_action( 'admin_notices', 'vsn_admin_notice_classic_theme' );
 
 /**
- * Register the "Vertical Sidebar" block style on core/navigation.
+ * Register the "Vertical Sidebar" block styles on core/navigation.
  *
- * This is the entire user-facing surface of the plugin: a single block style.
- * Width, position, colors, mobile breakpoint are configurable via CSS custom
- * properties — see readme.txt for the documented variable list.
+ * Two styles share the same sidebar look and frontend behaviour:
+ * "Vertical Sidebar" (several submenus may stay open) and "Vertical Sidebar
+ * (Accordion)" (opening a submenu closes its open siblings — one per level).
+ * Both are pure block styles; width, position, colors and the mobile
+ * breakpoint are configurable via CSS custom properties (see readme.txt).
  *
  * @return void
  */
@@ -104,6 +106,13 @@ function vsn_register_block_style() {
 		array(
 			'name'  => 'vsn-sidebar',
 			'label' => __( 'Vertical Sidebar', 'vertical-sidebar-navigation' ),
+		)
+	);
+	register_block_style(
+		'core/navigation',
+		array(
+			'name'  => 'vsn-sidebar-accordion',
+			'label' => __( 'Vertical Sidebar (Accordion)', 'vertical-sidebar-navigation' ),
 		)
 	);
 }

@@ -45,6 +45,12 @@
 ( function() {
 	'use strict';
 
+	// Both registered block styles share the sidebar look and behaviour:
+	// "Vertical Sidebar" (is-style-vsn-sidebar) and the accordion variant
+	// "Vertical Sidebar (Accordion)" (is-style-vsn-sidebar-accordion).
+	const VSN_ROOT =
+		':is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion)';
+
 	/**
 	 * Returns true if the element is an anchor with a real navigable href
 	 * (not "#", not empty, not whitespace). Such items are pattern-A
@@ -92,7 +98,7 @@
 	 *   - `[aria-current="page"]` (link itself, set by core for some link types)
 	 */
 	function vsnAutoOpenPath() {
-		const containers = document.querySelectorAll( '.is-style-vsn-sidebar' );
+		const containers = document.querySelectorAll( VSN_ROOT );
 		containers.forEach( function( container ) {
 			const currents = container.querySelectorAll(
 				'.current-menu-item, .current-menu-ancestor, [aria-current="page"]',
@@ -151,7 +157,7 @@
 	 */
 	function vsnInitToggles() {
 		const toggles = document.querySelectorAll(
-			'.is-style-vsn-sidebar .has-child > .wp-block-navigation-item__content',
+			VSN_ROOT + ' .has-child > .wp-block-navigation-item__content',
 		);
 
 		toggles.forEach( function( toggle ) {
@@ -181,11 +187,14 @@
 			}
 			toggle.dataset.vsnBound = 'true';
 
-			// Accordion opt-in: when the navigation (or any ancestor) carries
-			// the `vsn-accordion` class, opening a submenu closes its open
-			// siblings at the same level. Without the class the original
-			// behaviour (several submenus open at once) is kept.
-			const vsnAccordion = !! toggle.closest( '.vsn-accordion' );
+			// Accordion opt-in: active when the navigation uses the accordion
+			// block style (`is-style-vsn-sidebar-accordion`) or carries the
+			// `vsn-accordion` class. Opening a submenu then closes its open
+			// siblings at the same level. Otherwise the original behaviour
+			// (several submenus open at once) is kept.
+			const vsnAccordion = !! toggle.closest(
+				'.is-style-vsn-sidebar-accordion, .vsn-accordion',
+			);
 
 			function vsnToggleItem() {
 				const isOpen = item.classList.toggle( 'vsn-open' );
@@ -237,9 +246,9 @@
 	 * target and keeps `aria-expanded` in sync.
 	 */
 	function vsnInjectMobileBurger() {
-		const all = document.querySelectorAll( '.is-style-vsn-sidebar' );
+		const all = document.querySelectorAll( VSN_ROOT );
 		const outermost = Array.from( all ).filter( function( el ) {
-			return ! ( el.parentElement && el.parentElement.closest( '.is-style-vsn-sidebar' ) );
+			return ! ( el.parentElement && el.parentElement.closest( VSN_ROOT ) );
 		} );
 
 		outermost.forEach( function( target, i ) {

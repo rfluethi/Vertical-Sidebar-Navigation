@@ -5,7 +5,7 @@
  * the class `is-style-vsn-sidebar` somewhere on the navigation block.
  * core/navigation in `is-responsive` mode places it on the inner <ul>;
  * older or non-responsive layouts place it on the outer <nav>. All
- * selectors below anchor on `.is-style-vsn-sidebar` directly so they
+ * selectors below anchor on `:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion)` directly so they
  * work in both cases.
  *
  * Submenus are hidden by default; interactivity (toggle, auto-open path,
@@ -22,7 +22,7 @@
  * available to items, links, and the arrow pseudo-element.
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) {
 
 	/* Colors — fallback chain tries `primary`, then `accent-2` (our
 	 * preferred default — `accent-1` is often a loud yellow/orange in
@@ -62,8 +62,8 @@
  * Second selector: style on the <nav>; the <ul> is a descendant.
  * -------------------------------------------------------------------- */
 
-ul.is-style-vsn-sidebar,
-.is-style-vsn-sidebar .wp-block-navigation__container {
+ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__container {
 	display: flex !important;
 	flex-direction: column !important;
 	gap: var( --vsn-row-gap );
@@ -88,7 +88,7 @@ ul.is-style-vsn-sidebar,
  * border / background / box-shadow with !important strip the default
  * card-style chrome that core adds in popout/responsive mode.
  * Specificity (0, 2, 0). */
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container {
 	position: static !important;
 	flex-direction: column;
 	gap: var( --vsn-row-gap );
@@ -104,8 +104,8 @@ ul.is-style-vsn-sidebar,
 }
 
 /* Strip default chrome from items inside submenus too. */
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container .wp-block-navigation-item,
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
@@ -113,7 +113,7 @@ ul.is-style-vsn-sidebar,
 
 /* Hidden state — every submenu container whose parent <li> does NOT
  * carry `vsn-open`. Specificity (0, 4, 0). */
-.is-style-vsn-sidebar .has-child:not(.vsn-open) > .wp-block-navigation__submenu-container {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child:not(.vsn-open) > .wp-block-navigation__submenu-container {
 	display: none !important;
 	visibility: hidden !important;
 	opacity: 0 !important;
@@ -130,7 +130,7 @@ ul.is-style-vsn-sidebar,
  * those, the container ends up visible (a thin empty box) but its
  * contents stay invisible. Each rule below targets a different layer.
  */
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container {
 	display: flex !important;
 	visibility: visible !important;
 	opacity: 1 !important;
@@ -142,9 +142,9 @@ ul.is-style-vsn-sidebar,
 	overflow: visible !important;
 }
 
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item,
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
 	visibility: visible !important;
 	opacity: 1 !important;
 	clip: auto !important;
@@ -159,9 +159,9 @@ ul.is-style-vsn-sidebar,
  * Force full-width items, no character break, and let the content box
  * size naturally. Applies regardless of vsn-open state because the
  * items above (when visible at all) need correct layout. */
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container .wp-block-navigation-item,
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
-.is-style-vsn-sidebar .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container .wp-block-navigation-item,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-container .wp-block-navigation-item__label {
 	width: auto !important;
 	min-width: 0 !important;
 	max-width: none !important;
@@ -172,8 +172,8 @@ ul.is-style-vsn-sidebar,
 
 /* Submenu containers and the items inside should fill the available
  * inline space of their parent. */
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container,
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation__submenu-container > .wp-block-navigation-item {
 	width: 100% !important;
 	min-width: 100% !important;
 }
@@ -183,9 +183,9 @@ ul.is-style-vsn-sidebar,
  * in each of those scenarios when our `vsn-open` class is absent.
  * Specificity (0, 5, 0) and (0, 6, 0) — written last so they win over the
  * open-state rule above only when vsn-open is missing. */
-.is-style-vsn-sidebar .has-child:not(.vsn-open):hover > .wp-block-navigation__submenu-container,
-.is-style-vsn-sidebar .has-child:not(.vsn-open):focus-within > .wp-block-navigation__submenu-container,
-.is-style-vsn-sidebar .has-child:not(.vsn-open) > .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child:not(.vsn-open):hover > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child:not(.vsn-open):focus-within > .wp-block-navigation__submenu-container,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child:not(.vsn-open) > .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-container {
 	display: none !important;
 	visibility: hidden !important;
 	opacity: 0 !important;
@@ -195,7 +195,7 @@ ul.is-style-vsn-sidebar,
  * List items
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .wp-block-navigation-item {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item {
 	position: relative;
 	display: block;
 }
@@ -209,7 +209,7 @@ ul.is-style-vsn-sidebar,
  * because browsers give buttons a default border, background, and font.
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .wp-block-navigation-item__content {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content {
 	display: inline-flex;
 	align-items: center;
 	gap: var( --vsn-arrow-gap );
@@ -224,19 +224,19 @@ ul.is-style-vsn-sidebar,
 	text-decoration: none;
 }
 
-.is-style-vsn-sidebar .wp-block-navigation-item__content:hover,
-.is-style-vsn-sidebar .wp-block-navigation-item__content:focus-visible {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:hover,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:focus-visible {
 	color: var( --vsn-color-text-hover );
 }
 
 /* Reset any browser- or core-supplied focus outline. */
-.is-style-vsn-sidebar .wp-block-navigation-item__content:focus {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:focus {
 	outline: 0;
 }
 
 /* Add a clean focus ring for keyboard navigation only. :focus-visible
  * comes after :focus so it wins source-order when both apply. */
-.is-style-vsn-sidebar .wp-block-navigation-item__content:focus-visible {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:focus-visible {
 	outline: 2px solid var( --vsn-color-focus-ring );
 	outline-offset: 2px;
 }
@@ -249,10 +249,10 @@ ul.is-style-vsn-sidebar,
  * aria-current="page" on the link itself instead.
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .current-menu-item > .wp-block-navigation-item__content,
-.is-style-vsn-sidebar .current-menu-item > a.wp-block-navigation-item__content,
-.is-style-vsn-sidebar [aria-current="page"],
-.is-style-vsn-sidebar [aria-current="page"] .wp-block-navigation-item__content {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > .wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > a.wp-block-navigation-item__content,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [aria-current="page"],
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [aria-current="page"] .wp-block-navigation-item__content {
 	color: var( --vsn-color-active );
 	font-weight: var( --vsn-active-font-weight );
 }
@@ -265,7 +265,7 @@ ul.is-style-vsn-sidebar,
  * (toggled by JS in iteration 2).
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .has-child > .wp-block-navigation-item__content::before {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child > .wp-block-navigation-item__content::before {
 	content: "";
 	display: inline-block;
 	flex: 0 0 auto;
@@ -277,7 +277,7 @@ ul.is-style-vsn-sidebar,
 	transition: transform var( --vsn-transition );
 }
 
-.is-style-vsn-sidebar .has-child.vsn-open > .wp-block-navigation-item__content::before {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child.vsn-open > .wp-block-navigation-item__content::before {
 	transform: rotate( 90deg );
 }
 
@@ -289,9 +289,9 @@ ul.is-style-vsn-sidebar,
  * own ::before arrow.
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .wp-block-navigation__submenu-icon,
-.is-style-vsn-sidebar svg.wp-block-navigation__submenu-icon,
-.is-style-vsn-sidebar [class*="submenu-icon"] {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__submenu-icon,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) svg.wp-block-navigation__submenu-icon,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [class*="submenu-icon"] {
 	display: none !important;
 }
 
@@ -303,10 +303,10 @@ ul.is-style-vsn-sidebar,
  * flow so it doesn't affect layout.
  * -------------------------------------------------------------------- */
 
-.is-style-vsn-sidebar .wp-block-navigation__responsive-container,
-.is-style-vsn-sidebar .wp-block-navigation__responsive-dialog,
-.is-style-vsn-sidebar .wp-block-navigation__responsive-close,
-.is-style-vsn-sidebar .wp-block-navigation__responsive-container-content {
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__responsive-container,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__responsive-dialog,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__responsive-close,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation__responsive-container-content {
 	display: block !important;
 	position: static !important;
 	background: transparent !important;
@@ -369,8 +369,8 @@ ul.is-style-vsn-sidebar,
 
 	/* Hide core/navigation's own off-canvas open/close buttons in mobile.
 	 * Uses :has() to scope to navigations that contain our styled UL. */
-	.wp-block-navigation:has( .is-style-vsn-sidebar ) .wp-block-navigation__responsive-container-open,
-	.wp-block-navigation:has( .is-style-vsn-sidebar ) .wp-block-navigation__responsive-container-close {
+	.wp-block-navigation:has( :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) ) .wp-block-navigation__responsive-container-open,
+	.wp-block-navigation:has( :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) ) .wp-block-navigation__responsive-container-close {
 		display: none !important;
 	}
 
@@ -426,7 +426,7 @@ ul.is-style-vsn-sidebar,
 		transition: none;
 	}
 
-	.is-style-vsn-sidebar .has-child > .wp-block-navigation-item__content::before {
+	:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child > .wp-block-navigation-item__content::before {
 		transition: none;
 	}
 }

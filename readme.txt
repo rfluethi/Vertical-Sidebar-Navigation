@@ -51,7 +51,7 @@ A minimal block-theme template snippet:
 
 (`ref` is your navigation menu's post ID, or just create the menu inline.)
 
-**2. Apply the "Vertical Sidebar" block style.** Edit the navigation, open the right-hand block sidebar's "Styles" tab, and click "Vertical Sidebar". Save.
+**2. Apply a "Vertical Sidebar" block style.** Edit the navigation, open the right-hand block sidebar's "Styles" tab, and click "Vertical Sidebar" (several submenus may stay open) or "Vertical Sidebar (Accordion)" (one open submenu per level). Both look identical. Save.
 
 **3. Decide click behaviour.** In the block sidebar's "Settings" tab there is a toggle "Open submenus on click":
 
@@ -62,9 +62,14 @@ The plugin works correctly with both — pick whichever fits your content model.
 
 = Accordion mode (optional) =
 
-By default several submenus can be open at the same time. If you prefer **one open submenu per level** (an accordion), add the CSS class `vsn-accordion` to the navigation block: select the Navigation block, open the block sidebar's "Advanced" panel, and add `vsn-accordion` under "Additional CSS class(es)". The class can sit on the navigation block itself or on any ancestor wrapper.
+Two block styles are available in the "Styles" tab, with the identical sidebar look:
 
-With the class present, opening a submenu closes any open sibling submenu at the same level (and the open submenus nested inside it). Without the class nothing changes, so both behaviours remain available — per navigation block. The auto-open path to the current page is unaffected (it only opens one chain of ancestors, never siblings).
+* **Vertical Sidebar** — the default: several submenus can stay open at the same time.
+* **Vertical Sidebar (Accordion)** — opening a submenu closes any open sibling submenu at the same level (and the open submenus nested inside it), so only one submenu per level stays open.
+
+Pick whichever you prefer per navigation block — just click the style in the block sidebar's "Styles" tab. The auto-open path to the current page is unaffected (it only opens one chain of ancestors, never siblings).
+
+Advanced alternative: instead of the accordion style you can add the CSS class `vsn-accordion` to the navigation block (or any ancestor) under "Advanced → Additional CSS class(es)". It enables the same accordion behaviour while keeping the plain "Vertical Sidebar" style — handy if you set the class via theme markup rather than the editor.
 
 = CSS custom properties =
 
@@ -217,7 +222,7 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 == Changelog ==
 
 = 0.9.0 =
-* New: optional **accordion mode**. Add the CSS class `vsn-accordion` to the navigation block (Advanced → Additional CSS class(es)); opening a submenu then closes its open siblings at the same level — one open submenu per level. Without the class the original behaviour (several submenus open at once) is unchanged, so both variants are available.
+* New: optional **accordion mode** as a second block style, **"Vertical Sidebar (Accordion)"**, selectable in the Styles tab (identical look). With it, opening a submenu closes its open siblings at the same level — one open submenu per level. The plain "Vertical Sidebar" style keeps the original behaviour (several open at once), so both variants are available per navigation block. The `vsn-accordion` CSS class still works as an advanced alternative.
 * Accessibility pass on the mobile push-down navigation and submenu toggles:
   * Pressing Escape while the mobile navigation is open now closes it and returns focus to the hamburger button. Opening the navigation moves focus to the first link inside it. The Escape listener is bound only while the navigation is open. (It remains a non-modal push-down — no focus trap.)
   * The collapsed mobile navigation is now marked `inert`, so its links — including any auto-opened submenus — are removed from the tab order and the accessibility tree while hidden, and restored when it opens.
@@ -323,7 +328,7 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 == Upgrade Notice ==
 
 = 0.9.0 =
-New optional accordion mode (add the `vsn-accordion` class) plus accessibility improvements to the mobile navigation (Escape-to-close with focus return, focus-on-open, collapsed nav is keyboard-inert, keyboard-activated submenu toggles, reduced-motion). The unregistered legacy `is-style-vnav-sidebar` alias was removed — re-apply the "Vertical Sidebar" style to any navigation still using the old class.
+New optional accordion mode (the "Vertical Sidebar (Accordion)" block style, or the `vsn-accordion` class) plus accessibility improvements to the mobile navigation (Escape-to-close with focus return, focus-on-open, collapsed nav is keyboard-inert, keyboard-activated submenu toggles, reduced-motion). The unregistered legacy `is-style-vnav-sidebar` alias was removed — re-apply the "Vertical Sidebar" style to any navigation still using the old class.
 
 = 0.8.3 =
 The active link colour now defaults to `accent-2` instead of `accent-1`, which reads better on Twenty Twenty-Four / Twenty Twenty-Five.
