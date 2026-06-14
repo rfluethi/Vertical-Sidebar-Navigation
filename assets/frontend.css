@@ -24,27 +24,35 @@
 
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) {
 
-	/* Colors — fallback chain tries `primary`, then `accent-2` (our
-	 * preferred default — `accent-1` is often a loud yellow/orange in
-	 * stock palettes that is hard to read as an active-state highlight),
-	 * then `accent-1` / `accent` / `--wp--style--color--link` / contrast,
-	 * and finally `currentcolor`. This covers the preset slugs in Twenty
-	 * Twenty-{Three,Four,Five}, most third-party block themes, and
-	 * degrades to the inherited text colour as a last resort. */
-	--vsn-color-text: var( --wp--preset--color--foreground, var( --wp--preset--color--contrast, currentcolor ) );
+	/* Colours. VSN deliberately does NOT set the resting link colour or the
+	 * navigation background — those come from the Navigation block's own
+	 * "Colors" panel (or the theme) and are inherited natively, so the block
+	 * colour pickers work as expected. VSN only adds a hover colour and the
+	 * active-state marker (bold + left bar, defined further below).
+	 *
+	 * --vsn-color-text-hover defaults to a palette colour that is reliably
+	 * DIFFERENT from the resting text, so the hover is actually visible. The
+	 * chain walks slugs that real themes define — primary, then accent-2 /
+	 * accent-1 (Twenty Twenty-Four/-Five only ship accent-N, not a bare
+	 * `accent` or `primary`), then accent, then the global link colour, and
+	 * finally currentcolor. Override it in CSS to set your own hover colour. */
 	--vsn-color-text-hover: var( --wp--preset--color--primary, var( --wp--preset--color--accent-2, var( --wp--preset--color--accent-1, var( --wp--preset--color--accent, var( --wp--style--color--link, currentcolor ) ) ) ) );
-	--vsn-color-active: var( --wp--preset--color--primary, var( --wp--preset--color--accent-2, var( --wp--preset--color--accent-1, var( --wp--preset--color--accent, var( --wp--style--color--link, currentcolor ) ) ) ) );
-	--vsn-color-bg: transparent;
 	--vsn-color-focus-ring: var( --vsn-color-text-hover );
 	--vsn-arrow-color: currentcolor;
 
 	/* Layout */
-	--vsn-indent: 1rem;
 	--vsn-row-gap: 0.25rem;
 	--vsn-link-padding-block: 0.125em;
 	--vsn-link-padding-inline: 0;
 	--vsn-arrow-size: 0.75em;
-	--vsn-arrow-gap: 0.4em;
+	--vsn-arrow-gap: 0.45em;
+
+	/* One indentation step equals the width of the arrow column (arrow + gap).
+	 * Because every level is indented by exactly this step, a leaf child lines
+	 * up with its parent's text, and a parent's arrow lines up under its own
+	 * parent's text. Override to taste, but keeping it at one arrow column is
+	 * what makes the "child text under parent text" alignment work. */
+	--vsn-indent: calc( var( --vsn-arrow-size ) + var( --vsn-arrow-gap ) );
 
 	/* Motion */
 	--vsn-transition: 200ms ease;
@@ -52,7 +60,20 @@
 	/* Typography */
 	--vsn-active-font-weight: 700;
 
-	background: var( --vsn-color-bg );
+	/* Active-state left bar (theme-agnostic "you are here" marker). It is drawn
+	 * as a pseudo-element so its height is exactly one text line, not the full
+	 * item box. --vsn-active-border-width is the bar thickness (set it to 0 to
+	 * disable the bar entirely, e.g. for a theme that conveys the active state
+	 * via colour). --vsn-active-bar-height is the bar height (defaults to one
+	 * line). The colour defaults to the link's own text colour, so the bar
+	 * needs no palette accent and works on any theme. */
+	--vsn-active-border-width: 3px;
+	--vsn-active-border-color: currentcolor;
+	--vsn-active-bar-height: 1em;
+
+	/* Gap between the active bar and the start of the item (the arrow column),
+	 * so the bar does not sit flush against the disclosure arrow. */
+	--vsn-active-bar-gap: 0.45em;
 }
 
 /* -----------------------------------------------------------------------
@@ -69,6 +90,10 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
 	gap: var( --vsn-row-gap );
 	margin: 0;
 	padding: 0;
+
+	/* Left gutter of one arrow column, so the disclosure arrow of a top-level
+	 * item and the active bar of a top-level item have room and do not clip. */
+	padding-inline-start: var( --vsn-indent );
 	list-style: none;
 }
 
@@ -210,11 +235,14 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
  * -------------------------------------------------------------------- */
 
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: var( --vsn-arrow-gap );
 	padding: var( --vsn-link-padding-block ) var( --vsn-link-padding-inline );
-	color: var( --vsn-color-text );
+
+	/* No resting colour here on purpose: links inherit the Navigation block's
+	 * own text colour (its "Colors" panel), exactly like core's default. */
 	background: transparent;
 	border: 0;
 	outline: 0;
@@ -224,9 +252,13 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
 	text-decoration: none;
 }
 
+/* Hover / focus colour. This IS a VSN feature (core/navigation has no hover
+ * colour control), so it is forced with !important to win over the theme's
+ * generic link styles. The resting colour stays block-native — only the
+ * hover state is owned by VSN. */
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:hover,
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content:focus-visible {
-	color: var( --vsn-color-text-hover );
+	color: var( --vsn-color-text-hover ) !important;
 }
 
 /* Reset any browser- or core-supplied focus outline. */
@@ -251,23 +283,60 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
 
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > .wp-block-navigation-item__content,
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > a.wp-block-navigation-item__content,
-:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [aria-current="page"],
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content[aria-current="page"],
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [aria-current="page"] .wp-block-navigation-item__content {
-	color: var( --vsn-color-active );
+
+	/* The active link keeps the block's text colour by default (inherit). The
+	 * "you are here" cue is font-weight + the left bar, which work on any
+	 * palette. Set --vsn-color-active in your CSS if you want the active link
+	 * in a distinct colour. */
+	color: var( --vsn-color-active, inherit );
 	font-weight: var( --vsn-active-font-weight );
 }
 
+/* Left bar marks the current page independent of any palette colour. It is a
+ * pseudo-element, not a border, so its height is exactly one text line
+ * (--vsn-active-bar-height, default 1em) and not the full item box. It sits in
+ * the gutter just to the left of the content box and is vertically centred on
+ * the line, so the label never shifts. With --vsn-active-border-width: 0 the
+ * bar has zero width and is invisible (no bar). The active item is usually a
+ * submenu item, but because we draw a pseudo-element instead of a real border
+ * we no longer fight the submenu `border: 0 !important` reset. */
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > .wp-block-navigation-item__content::after,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .current-menu-item > a.wp-block-navigation-item__content::after,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item__content[aria-current="page"]::after,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) [aria-current="page"] .wp-block-navigation-item__content::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: calc( -1 * ( var( --vsn-active-border-width ) + var( --vsn-active-bar-gap ) ) );
+	top: 50%;
+	width: var( --vsn-active-border-width );
+	height: var( --vsn-active-bar-height );
+	background-color: var( --vsn-active-border-color );
+	transform: translateY( -50% );
+	pointer-events: none;
+}
+
+/* On a leaf item there is no arrow in its own row, so put the bar in the arrow
+ * column one indentation step to the left, where sibling parents show their
+ * arrow. On a parent the rule above keeps the bar just left of its own arrow. */
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item:not(.has-child).current-menu-item > .wp-block-navigation-item__content::after,
+:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .wp-block-navigation-item:not(.has-child) > .wp-block-navigation-item__content[aria-current="page"]::after {
+	inset-inline-start: calc( -1 * var( --vsn-indent ) );
+}
+
 /* -----------------------------------------------------------------------
- * Arrow indicator
+ * Disclosure arrow
  *
- * Placed on the <li class="has-child"> via ::before so it sits to the
- * left of the link text and rotates 90° when the parent is .vsn-open
- * (toggled by JS in iteration 2).
+ * Items with children get the arrow as the first flex child of the content
+ * (an in-flow ::before). Leaf items get no icon at all. Because every submenu
+ * level is indented by exactly one arrow column (--vsn-indent), a leaf child's
+ * label lines up under its parent's label, and a parent's arrow lines up under
+ * its own parent's label. The arrow rotates 90° when the parent is .vsn-open.
  * -------------------------------------------------------------------- */
 
 :is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) .has-child > .wp-block-navigation-item__content::before {
 	content: "";
-	display: inline-block;
 	flex: 0 0 auto;
 	width: var( --vsn-arrow-size );
 	height: var( --vsn-arrow-size );
@@ -338,7 +407,7 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
 	background: transparent;
 	border: 0;
 	padding: 0.5em 0;
-	color: var( --vsn-color-text );
+	color: currentcolor;
 	cursor: pointer;
 	line-height: 0;
 }

@@ -14,6 +14,8 @@ Inspired by the navigation on [make.wordpress.org/training/handbook](https://mak
 - Mobile push-down hamburger: below the breakpoint, the navigation collapses into a burger button that expands in place — no off-canvas overlay.
 - Themeable via `--vsn-*` CSS custom properties. No hard-coded colours.
 
+> **Requirement for interactive toggling:** set the navigation block's submenu setting to open **on click** (labelled "Open submenus on click", or "Submenu visibility → On click" in newer WordPress). On click, parents are toggle buttons and several submenus can stay open at once (Pattern B) — but the parent's own page is no longer reachable from the menu (core WordPress behaviour). On hover, parents stay links (page reachable); nothing toggles on click and only the auto-open path to the current page is shown — a single open branch that can look like an accordion even though accordion mode is off (Pattern A).
+
 See `readme.txt` for the full user-facing documentation (FAQ, theme-integration snippet, CSS-variable reference).
 
 ## Development
@@ -56,9 +58,14 @@ npm run plugin-check
 ### Build distribution ZIP
 
 ```bash
-npm run build:zip
-# → build/vertical-sidebar-navigation-<version>.zip
+npm run build:zip        # = bash bin/build-zip.sh
 ```
+
+Output location (in order of precedence): `$OUTPUT_DIR` if set → the
+sibling `../../Builds/` folder if it exists (workspace setup) → otherwise
+`build/` (CI fallback). The file is named
+`vertical-sidebar-navigation-<version>.zip`, where `<version>` is read from
+the plugin header / `Stable tag` (both are cross-checked).
 
 ## Releasing
 

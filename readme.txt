@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,12 +53,14 @@ A minimal block-theme template snippet:
 
 **2. Apply a "Vertical Sidebar" block style.** Edit the navigation, open the right-hand block sidebar's "Styles" tab, and click "Vertical Sidebar" (several submenus may stay open) or "Vertical Sidebar (Accordion)" (one open submenu per level). Both look identical. Save.
 
-**3. Decide click behaviour.** In the block sidebar's "Settings" tab there is a toggle "Open submenus on click":
+**3. Decide click behaviour.** In the block sidebar's "Settings" tab this is the submenu setting. Depending on your WordPress version it is labelled either "Open submenus on click" (a toggle) or "Submenu visibility" with the options "On hover" and "On click". "On click" = Pattern B, "On hover" = Pattern A:
 
-* **On (Pattern B, luethi.info style):** clicking a parent toggles its submenu without navigating. Good for menus where parents are organisational labels without their own page content.
-* **Off (Pattern A, make.wordpress.org/handbook style):** clicking a parent navigates to that page. The submenu opens automatically on the destination page via the auto-open path mechanism. Good for documentation sites where parents have their own content.
+* **On click (Pattern B, luethi.info style):** the parent renders as a toggle *button* — clicking it opens/closes its submenu and never navigates. Several submenus can stay open at once. Note: because the parent is a button, its own page (if it has one) is **no longer reachable** from the menu — this is core WordPress behaviour, not the plugin. Good for menus where parents are organisational labels without their own page content. If a parent does have a page you want reachable, add it again as the first child (e.g. "Overview").
+* **On hover (Pattern A, make.wordpress.org/handbook style):** the parent stays a real *link* — clicking it navigates to that page, and its page stays reachable. The submenu opens automatically on the destination page via the auto-open path mechanism (the plugin suppresses the bare hover-reveal so the layout stays stable). Good for documentation sites where parents have their own content.
 
-The plugin works correctly with both — pick whichever fits your content model.
+The plugin works correctly with both — pick whichever fits your content model and whether parent pages need to stay clickable.
+
+**Important — interactive toggling requires "Open submenus on click" ON.** Clicking a parent to open/close its submenu, and keeping several submenus open at the same time, only happens in Pattern B (toggle ON). With the toggle OFF (Pattern A) parents are plain links: clicking navigates, nothing toggles, and only the auto-open path to the current page is revealed — a *single* open branch. Because only one chain is ever open at a time, this can look like an accordion even though accordion mode is off. That is expected, not a bug. If you want the multi-open sidebar, switch "Open submenus on click" ON.
 
 = Accordion mode (optional) =
 
@@ -71,18 +73,22 @@ Pick whichever you prefer per navigation block — just click the style in the b
 
 Advanced alternative: instead of the accordion style you can add the CSS class `vsn-accordion` to the navigation block (or any ancestor) under "Advanced → Additional CSS class(es)". It enables the same accordion behaviour while keeping the plain "Vertical Sidebar" style — handy if you set the class via theme markup rather than the editor.
 
+= Colours — where they come from =
+
+VSN does not impose link colours. The **resting link colour and the navigation background come from the Navigation block's own "Colors" panel** (or the theme) — set them in the editor like on any block. VSN adds only two things on top: a **hover colour** for the links, and the **active-page marker** (bold + a left bar). So the model is simple: base colours = the block's Colors settings; hover + active marker = the `--vsn-*` variables below.
+
 = CSS custom properties =
 
-Every visual aspect of the block style is exposed as a `--vsn-*` custom property on the block root. Override them in your theme's `theme.json` (under `styles.blocks.core/navigation.css`) or in a child-theme stylesheet. No need to fork the plugin.
+Override these on the block root in your theme's `theme.json` (under `styles.blocks.core/navigation.css`), in the Site Editor's Additional CSS, or a child-theme stylesheet. No need to fork the plugin.
 
 Colours:
 
-* `--vsn-color-text` — link colour. Default: `var(--wp--preset--color--foreground, var(--wp--preset--color--contrast, currentcolor))`.
-* `--vsn-color-text-hover` — link hover / focus colour. Default: tries `primary`, then `accent-2`, then `accent-1`, then `accent`, then `--wp--style--color--link`, then `currentcolor`. The chain prefers `accent-2` over `accent-1` because `accent-1` is often a loud yellow / orange in stock palettes (Twenty Twenty-Four, Twenty Twenty-Five) and reads poorly as an active-state highlight.
-* `--vsn-color-active` — colour of the link matching the current URL. Same fallback chain as `--vsn-color-text-hover`.
-* `--vsn-color-bg` — background of the navigation container. Default: `transparent`.
+* `--vsn-color-text-hover` — link hover / focus colour. Default: a palette colour that is reliably different from the resting text, so the hover is visible — `primary`, then `accent-2`, then `accent-1`, then `accent`, then the global link colour, then `currentcolor`. (Twenty Twenty-Four / -Five only define `accent-1` / `accent-2`, not a bare `primary` / `accent`, which is why the chain lists several.)
+* `--vsn-color-active` — *optional* distinct colour for the current-page link. Default: inherits the block's text colour (the active state is already shown by bold + the left bar, so no colour is required). Set this only if you want the active link in its own colour.
 * `--vsn-color-focus-ring` — colour of the keyboard focus ring on links and the mobile burger. Default: same as `--vsn-color-text-hover`.
-* `--vsn-arrow-color` — colour of the disclosure arrow. Default: `currentcolor`.
+* `--vsn-arrow-color` — colour of the disclosure arrow. Default: `currentcolor` (follows the link text colour).
+
+Note: the resting link colour and background are intentionally **not** `--vsn-*` variables — set them via the block's Colors panel. (Submenu pop-over backgrounds are stripped, since a vertical sidebar renders in-flow, not as a floating card.)
 
 Layout:
 
@@ -101,13 +107,18 @@ Typography:
 
 * `--vsn-active-font-weight` — font-weight applied to the active link. Default: `700`.
 
+Active-state bar:
+
+* `--vsn-active-border-width` — width of the left bar marking the current page. Default: `3px`. Set to `0` to disable the bar entirely (e.g. for a theme that conveys the active state purely by colour).
+* `--vsn-active-border-color` — colour of that bar. Default: `currentcolor` (the link's own text colour), so it needs no palette accent and works on any theme.
+
 Example `theme.json` override:
 
 `{
   "styles": {
     "blocks": {
       "core/navigation": {
-        "css": ".is-style-vsn-sidebar { --vsn-indent: 1.5rem; --vsn-active-font-weight: 800; --vsn-color-active: #cc6600; }"
+        "css": ":is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion) { --vsn-indent: 1.5rem; --vsn-active-font-weight: 800; --vsn-color-text-hover: #cc6600; }"
       }
     }
   }
@@ -122,6 +133,8 @@ The mobile breakpoint is hard-coded at 782 px to align with WordPress's own admi
 = Active-state behaviour =
 
 The active link is the one whose `<li>` carries the `current-menu-item` class, or whose `<a>` carries `aria-current="page"`. WordPress sets these classes on the navigation server-side based on the URL of the rendered page. If your menu items are normal Page links the classes are set automatically. Custom Links may not get them — set `aria-current="page"` manually if needed.
+
+By default the active link is marked in a theme-agnostic way: it keeps the block's own text colour, but gets bold (`--vsn-active-font-weight`) plus a 3px left bar (`--vsn-active-border-width` / `--vsn-active-border-color`) that sits in the gutter to the left of the text without shifting it. This keeps "you are here" clearly visible on any palette — no accent colour required. To highlight by colour as well, set `--vsn-color-active` to a brand colour; to drop the bar, set `--vsn-active-border-width: 0`.
 
 = Auto-open of the current path =
 
@@ -191,7 +204,7 @@ The default is 782 px (the WordPress admin breakpoint). CSS `@media` queries can
 
 = Should I configure my menu with "Open submenus on click" on or off? =
 
-Either works. With it ON, parent items render as buttons that toggle submenus without navigating (Pattern B). With it OFF, parent items render as links that navigate; the submenu opens automatically on the destination page (Pattern A). Pick the one that matches your content: Pattern B for menus where parents are organisational labels, Pattern A for documentation sites where parents have their own page content.
+Either works, but they behave differently. With it ON, parent items render as buttons that toggle submenus on click without navigating, and several submenus can stay open at once (Pattern B). With it OFF, parent items render as links that navigate; nothing toggles on click and only the auto-open path to the current page is shown — a single open branch, which can look like an accordion even though accordion mode is off (Pattern A). Pick the one that matches your content: Pattern B for menus where parents are organisational labels, Pattern A for documentation sites where parents have their own page content. If you expected the interactive multi-open sidebar but only ever see one open branch, your menu is in Pattern A — switch "Open submenus on click" ON.
 
 = My active link doesn't get highlighted. Why? =
 
@@ -221,7 +234,15 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Changelog ==
 
+= 0.9.1 =
+* Changed: hierarchy alignment now follows the make.wordpress.org/training/handbook model. A leaf child's label lines up directly under its parent's label, and a parent's disclosure arrow sits under the label of the item above it. Each submenu level is indented by exactly one arrow column (`--vsn-indent`, default `calc(var(--vsn-arrow-size) + var(--vsn-arrow-gap))`). Parents carry the arrow in the text flow; leaf items have no icon, so labels never get pushed sideways and the arrow never overlaps the first letter.
+* Changed: the active-page bar is now a pseudo-element exactly one text line tall (`--vsn-active-bar-height`, default `1em`) instead of spanning the whole item box. New `--vsn-active-bar-gap` (default `0.45em`) sets the distance between the bar and the item. On a leaf the bar sits in the arrow column to the left of the label. `--vsn-active-border-width: 0` still removes the bar entirely.
+* Changed: for link navigations (parents are real links, "On hover" mode), only the branch of the current page is expanded, exactly like the handbook sidebar — sibling sections stay collapsed. Button navigations ("On click") keep the manual multi-open toggling, and the accordion style keeps closing siblings.
+* Housekeeping: shortened the 0.9.0 upgrade notice to satisfy Plugin Check (under the 300-character limit).
+
 = 0.9.0 =
+* Changed: colours are now block-native. VSN no longer forces the resting link colour or the navigation background — they come from the Navigation block's own "Colors" panel (or the theme), so the block colour pickers work as expected. VSN only adds a hover colour (`--vsn-color-text-hover`, default = theme link colour) and the active-page marker. Removed the `--vsn-color-text` and `--vsn-color-bg` variables; the resting colour is set via the block, not a variable.
+* Changed: the active page is marked in a theme-agnostic way — it keeps the block's text colour but gets bold plus a 3px left bar (`--vsn-active-border-width` / `--vsn-active-border-color`) that sits in the left gutter without shifting the text. Set `--vsn-color-active` to highlight the active link by colour too, or `--vsn-active-border-width: 0` to drop the bar.
 * New: optional **accordion mode** as a second block style, **"Vertical Sidebar (Accordion)"**, selectable in the Styles tab (identical look). With it, opening a submenu closes its open siblings at the same level — one open submenu per level. The plain "Vertical Sidebar" style keeps the original behaviour (several open at once), so both variants are available per navigation block. The `vsn-accordion` CSS class still works as an advanced alternative.
 * Accessibility pass on the mobile push-down navigation and submenu toggles:
   * Pressing Escape while the mobile navigation is open now closes it and returns focus to the hamburger button. Opening the navigation moves focus to the first link inside it. The Escape listener is bound only while the navigation is open. (It remains a non-modal push-down — no focus trap.)
@@ -327,8 +348,11 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Upgrade Notice ==
 
+= 0.9.1 =
+Handbook-style hierarchy alignment: a leaf child label now lines up under its parent label and arrows no longer overlap the text. The active bar is exactly one line tall with adjustable spacing. Link navigations expand only the current page branch.
+
 = 0.9.0 =
-New optional accordion mode (the "Vertical Sidebar (Accordion)" block style, or the `vsn-accordion` class) plus accessibility improvements to the mobile navigation (Escape-to-close with focus return, focus-on-open, collapsed nav is keyboard-inert, keyboard-activated submenu toggles, reduced-motion). The unregistered legacy `is-style-vnav-sidebar` alias was removed — re-apply the "Vertical Sidebar" style to any navigation still using the old class.
+New optional accordion mode: a second block style, Vertical Sidebar (Accordion). Plus mobile-nav accessibility: Escape-to-close, focus handling, keyboard-inert when collapsed, reduced-motion. The legacy is-style-vnav-sidebar alias was removed; re-apply the Vertical Sidebar style.
 
 = 0.8.3 =
 The active link colour now defaults to `accent-2` instead of `accent-1`, which reads better on Twenty Twenty-Four / Twenty Twenty-Five.

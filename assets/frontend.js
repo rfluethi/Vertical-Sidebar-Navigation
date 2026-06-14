@@ -1,75 +1,58 @@
 /**
  * Vertical Sidebar Navigation — frontend behavior.
  *
- * The plugin is agnostic about the two possible click patterns:
+ * Link navigations (the normal setup) behave exactly like the
+ * make.wordpress.org/training/handbook sidebar: parents are links, and only
+ * the branch of the CURRENT page is expanded — sibling sections stay
+ * collapsed. Clicking a section navigates there; on the destination page that
+ * section's branch is open. There is no manual open/close and no toggle arrow.
+ * A label without a page of its own is added as a Custom Link with href="#",
+ * which we neutralise so it acts as a static heading.
  *
- * - Pattern A — make.wordpress.org/handbook style: has-child items are
- *   rendered as `<a href="...">` links (core/navigation's "open submenus
- *   on hover" mode, or any custom navigation that emits real anchors).
- *   Clicks navigate to the parent page; the submenu reveals itself on
- *   the destination page via the auto-open path mechanism (iter 3).
- *
- * - Pattern B — luethi.info style: has-child items are rendered as
- *   `<button>` (core/navigation's "open submenus on click" mode).
- *   Clicks toggle the submenu without navigating.
- *
- * The user picks the pattern by configuring their navigation in the
- * block editor. We adapt: real links are left alone, buttons (and
- * placeholder anchors with href="#") get our toggle handler.
- *
- * core/navigation in click-mode also binds its own click handler via
- * the WordPress Interactivity API (`data-wp-on--click="actions.toggleMenuOnClick"`).
- * We call `event.stopPropagation()` so it doesn't fight us over
- * `aria-expanded`. Visibility is governed entirely by our `vsn-open`
- * class with `!important` in the CSS.
+ * The accordion block style only changes behaviour for BUTTON navigations
+ * (core's "open submenus on click", where parents are <button>): without it,
+ * several submenus can be toggled open at once; with it, opening one closes
+ * its siblings (one per level). For link navigations both styles look the same
+ * (the handbook behaviour above), because navigation already opens one branch.
  *
  * Init order on each page load:
- *   1. vsnAutoOpenPath()       — find current-menu-item / -ancestor /
- *                                  [aria-current="page"], walk up to every
- *                                  `.has-child` ancestor LI, set `vsn-open`.
- *   2. vsnInjectMobileBurger() — pick the outermost element with the
- *                                  block-style class, mark it
- *                                  `.vsn-mobile-target`, inject a
- *                                  hamburger `<button>` as previous
- *                                  sibling. Burger toggles
- *                                  `.vsn-mobile-open` on the target.
- *                                  CSS hides the target on mobile by
- *                                  default and reveals it when open.
- *   3. vsnInitToggles()        — bind submenu click handlers, init
- *                                  `aria-expanded`.
+ *   1. vsnAutoOpenPath()         — open the current-page ancestor chain.
+ *   2. vsnApplyVisibilityModel() — neutralise "#" labels (link navigations).
+ *   3. vsnInjectMobileBurger()   — push-down hamburger for mobile.
+ *   4. vsnInitToggles()          — button navigations only: click-to-toggle.
  *
- * The mobile burger replaces core/navigation's `is-responsive`
- * off-canvas overlay entirely. Core's responsive open/close buttons are
- * hidden by CSS in the mobile media query.
+ * The mobile burger replaces core/navigation's `is-responsive` off-canvas
+ * overlay entirely. Core's responsive open/close buttons are hidden by CSS in
+ * the mobile media query.
  */
 ( function() {
 	'use strict';
 
-	// Both registered block styles share the sidebar look and behaviour:
+	// Both registered block styles share the sidebar look:
 	// "Vertical Sidebar" (is-style-vsn-sidebar) and the accordion variant
 	// "Vertical Sidebar (Accordion)" (is-style-vsn-sidebar-accordion).
 	const VSN_ROOT =
 		':is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion)';
 
 	/**
-	 * Returns true if the element is an anchor with a real navigable href
-	 * (not "#", not empty, not whitespace). Such items are pattern-A
-	 * navigation links and should not be intercepted by our toggle.
+	 * Return the outermost VSN containers on the page (a styled element whose
+	 * closest styled ancestor is itself), so each navigation is processed once
+	 * even when core puts the style class on BOTH the <nav> and its inner <ul>.
 	 *
-	 * @param {Element} el The element to check.
-	 * @return {boolean} True for real navigation anchors.
+	 * @return {Element[]} Outermost styled navigation containers.
 	 */
-	function isNavigationLink( el ) {
-		if ( el.tagName !== 'A' ) {
-			return false;
-		}
-		const href = el.getAttribute( 'href' );
-		return Boolean( href && href.trim() !== '' && href !== '#' );
+	function vsnOutermostContainers() {
+		return Array.prototype.filter.call(
+			document.querySelectorAll( VSN_ROOT ),
+			function( el ) {
+				return ! ( el.parentElement && el.parentElement.closest( VSN_ROOT ) );
+			},
+		);
 	}
 
 	/**
-	 * Walks from a "current" element up to the nearest `.is-style-vsn-sidebar`
-	 * container, marking every `.has-child` `<li>` ancestor with `vsn-open`.
+	 * Walk from a "current" element up to the container, marking every
+	 * `.has-child` `<li>` ancestor with `vsn-open`.
 	 *
 	 * @param {Element} startEl Element marked as current.
 	 * @param {Element} stopEl  Container to stop at (inclusive boundary).
@@ -88,9 +71,8 @@
 	}
 
 	/**
-	 * For every vertical-sidebar navigation on the page, find the
-	 * elements WordPress marks as the current page or its ancestors and
-	 * open the submenu chain leading to them.
+	 * For every vertical-sidebar navigation, open the submenu chain that leads
+	 * to the current page (and only that chain — siblings stay collapsed).
 	 *
 	 * Looked-up signals:
 	 *   - `.current-menu-item` (LI of the current page)
@@ -106,6 +88,43 @@
 			currents.forEach( function( current ) {
 				openAncestorsOf( current, container );
 			} );
+		} );
+	}
+
+	/**
+	 * Link navigations behave like the handbook sidebar: only the current
+	 * page's branch is open (already set by vsnAutoOpenPath) and there is no
+	 * manual toggling. The only thing to do here is neutralise placeholder "#"
+	 * links so a label without its own page does nothing when clicked instead
+	 * of jumping to the top of the page.
+	 *
+	 * Button navigations (core "open on click") keep their classic toggle
+	 * behaviour — handled in vsnInitToggles — and are skipped here. They are
+	 * detected by the CONTENT element being a <button>; core also renders an
+	 * auxiliary `.wp-block-navigation-submenu__toggle` arrow button in link
+	 * mode (hidden by our CSS), which must NOT count.
+	 */
+	function vsnApplyVisibilityModel() {
+		vsnOutermostContainers().forEach( function( container ) {
+			if (
+				container.querySelector(
+					'.has-child > button.wp-block-navigation-item__content',
+				)
+			) {
+				return;
+			}
+
+			container
+				.querySelectorAll( '.has-child > a[href="#"]' )
+				.forEach( function( a ) {
+					if ( a.dataset.vsnHash === '1' ) {
+						return;
+					}
+					a.dataset.vsnHash = '1';
+					a.addEventListener( 'click', function( event ) {
+						event.preventDefault();
+					} );
+				} );
 		} );
 	}
 
@@ -126,9 +145,8 @@
 	}
 
 	/**
-	 * Accordion helper: close every open sibling of `item` at the same level,
-	 * plus any open submenus nested inside those siblings. Used only when the
-	 * navigation opted into accordion mode (the `vsn-accordion` class).
+	 * Accordion helper for button navigations: close every open sibling of
+	 * `item` at the same level, plus any open submenus nested inside them.
 	 *
 	 * @param {Element} item The has-child item that was just opened.
 	 */
@@ -152,8 +170,9 @@
 	}
 
 	/**
-	 * Bind click handlers on toggle elements. Init aria-expanded from
-	 * whatever vsn-open state vsnAutoOpenPath has already set.
+	 * Classic click-to-toggle for BUTTON navigations (core "open submenus on
+	 * click"). Link navigations are handled by vsnApplyVisibilityModel and are
+	 * intentionally ignored here.
 	 */
 	function vsnInitToggles() {
 		const toggles = document.querySelectorAll(
@@ -161,21 +180,14 @@
 		);
 
 		toggles.forEach( function( toggle ) {
+			if ( toggle.tagName !== 'BUTTON' ) {
+				return;
+			}
 			const item = toggle.parentElement;
 			if ( ! item ) {
 				return;
 			}
 
-			// Pattern A: leave navigation links alone. The browser navigates,
-			// and on the destination page vsnAutoOpenPath reveals the
-			// matching submenu. aria-expanded is not set on links because
-			// they don't toggle a region.
-			if ( isNavigationLink( toggle ) ) {
-				return;
-			}
-
-			// Pattern B: the toggle is a <button> (or <a href="#">).
-			// Initialise aria-expanded from the current vsn-open state.
 			toggle.setAttribute(
 				'aria-expanded',
 				item.classList.contains( 'vsn-open' ) ? 'true' : 'false',
@@ -187,50 +199,25 @@
 			}
 			toggle.dataset.vsnBound = 'true';
 
-			// Accordion opt-in: active when the navigation uses the accordion
-			// block style (`is-style-vsn-sidebar-accordion`) or carries the
-			// `vsn-accordion` class. Opening a submenu then closes its open
-			// siblings at the same level. Otherwise the original behaviour
-			// (several submenus open at once) is kept.
-			const vsnAccordion = !! toggle.closest(
+			const accordion = !! toggle.closest(
 				'.is-style-vsn-sidebar-accordion, .vsn-accordion',
 			);
-
-			function vsnToggleItem() {
-				const isOpen = item.classList.toggle( 'vsn-open' );
-				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
-				if ( isOpen && vsnAccordion ) {
-					vsnCloseSiblings( item );
-				}
-			}
 
 			toggle.addEventListener( 'click', function( event ) {
 				event.preventDefault();
 				event.stopPropagation();
-				vsnToggleItem();
-			} );
-
-			// Keyboard activation. For a native <button> the browser already
-			// synthesises a click on Space / Enter, so this is a harmless
-			// no-op there. But when the toggle is an <a href="#"> the browser
-			// does NOT fire click on Space — only Enter — so we handle both
-			// keys here. preventDefault on Space stops the page from scrolling.
-			toggle.addEventListener( 'keydown', function( event ) {
-				if ( toggle.tagName === 'BUTTON' ) {
-					return;
-				}
-				if ( event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter' ) {
-					event.preventDefault();
-					event.stopPropagation();
-					vsnToggleItem();
+				const isOpen = item.classList.toggle( 'vsn-open' );
+				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+				if ( isOpen && accordion ) {
+					vsnCloseSiblings( item );
 				}
 			} );
 		} );
 	}
 
 	/**
-	 * Inline SVG markup for the hamburger icon used inside the mobile
-	 * burger button. Three horizontal bars, currentcolor.
+	 * Inline SVG markup for the hamburger icon used inside the mobile burger
+	 * button. Three horizontal bars, currentcolor.
 	 */
 	const VSN_BURGER_SVG =
 		'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
@@ -238,12 +225,10 @@
 		'</svg>';
 
 	/**
-	 * Find every outermost `.is-style-vsn-sidebar` element on the page
-	 * (i.e., one with no styled ancestor — handles the case where core
-	 * applies the class to BOTH `<nav>` and inner `<ul>`), mark it as
-	 * `.vsn-mobile-target`, and inject a hamburger toggle button as its
-	 * previous sibling. The burger toggles `.vsn-mobile-open` on the
-	 * target and keeps `aria-expanded` in sync.
+	 * Find every outermost `.is-style-vsn-sidebar` element on the page, mark it
+	 * as `.vsn-mobile-target`, and inject a hamburger toggle button as its
+	 * previous sibling. The burger toggles `.vsn-mobile-open` on the target and
+	 * keeps `aria-expanded` in sync.
 	 */
 	function vsnInjectMobileBurger() {
 		const all = document.querySelectorAll( VSN_ROOT );
@@ -277,8 +262,8 @@
 			burger.type = 'button';
 			burger.className = 'vsn-mobile-burger';
 			// Translatable accessible label. Uses wp.i18n if available
-			// (loaded via the `wp-i18n` script dependency); falls back
-			// to English if it isn't (e.g. in a unit-test fixture).
+			// (loaded via the `wp-i18n` script dependency); falls back to
+			// English if it isn't (e.g. in a unit-test fixture).
 			const burgerLabel =
 				window.wp && window.wp.i18n && typeof window.wp.i18n.__ === 'function'
 					? window.wp.i18n.__( 'Toggle navigation', 'vertical-sidebar-navigation' )
@@ -296,15 +281,10 @@
 			}
 
 			// Initial state: the nav is collapsed on load at mobile widths.
-			// `inert` removes the collapsed (clipped) subtree from the tab
-			// order AND the accessibility tree, so its links — including any
-			// auto-opened submenus — are not focusable while hidden. It is
-			// removed when the nav opens and re-applied when it closes. On
-			// desktop the CSS reveals the nav regardless; `inert` is harmless
-			// there because the burger is hidden and the open/close toggle is
-			// never invoked, so the initial collapsed `inert` is cleared the
-			// first time the user opens it. To avoid leaving a desktop nav
-			// inert, only apply it when the burger is actually displayed.
+			// `inert` removes the collapsed subtree from the tab order AND the
+			// accessibility tree while hidden, and is removed when the nav
+			// opens. Only apply it when the burger is actually displayed so a
+			// desktop nav is never left inert.
 			const burgerVisible = window.getComputedStyle( burger ).display !== 'none';
 			if ( burgerVisible && ! target.classList.contains( 'vsn-mobile-open' ) ) {
 				target.setAttribute( 'inert', '' );
@@ -353,6 +333,7 @@
 
 	function vsnBoot() {
 		vsnAutoOpenPath();
+		vsnApplyVisibilityModel();
 		vsnInjectMobileBurger();
 		vsnInitToggles();
 	}
