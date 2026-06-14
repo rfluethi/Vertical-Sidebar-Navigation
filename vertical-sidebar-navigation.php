@@ -3,7 +3,7 @@
  * Plugin Name:       Vertical Sidebar Navigation
  * Plugin URI:        https://github.com/rfluethi/vertical-sidebar-navigation
  * Description:       Adds a "Vertical Sidebar" block style to the core/navigation block, with hierarchical disclosure, automatic open-path-to-current-page, and a mobile push-down hamburger that does not overlay content.
- * Version:           0.8.3
+ * Version:           0.8.4
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Rico Lüthi
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin version constant. Used to bust asset caches.
  */
-define( 'VSN_VERSION', '0.8.3' );
+define( 'VSN_VERSION', '0.8.4' );
 
 /**
  * Plugin file path constant. Used for activation hooks.
@@ -160,8 +160,13 @@ add_action( 'wp_enqueue_scripts', 'vsn_enqueue_frontend_script' );
  * Enqueue editor-only assets.
  *
  * `editor.css` carries any tweaks specific to the block-editor environment
- * (e.g. compensating for editor-side wrappers) and `editor.js` is reserved
- * for editor-only helpers. Both load only on the editor admin pages.
+ * (e.g. compensating for editor-side wrappers) and loads only on the editor
+ * admin pages.
+ *
+ * Note: `editor.js` is currently an empty stub, so it is intentionally NOT
+ * enqueued — enqueuing it would issue a pointless empty asset request on
+ * every editor screen. Re-add the `wp_enqueue_script()` call once the script
+ * has real editor-only behaviour.
  *
  * @return void
  */
@@ -171,13 +176,6 @@ function vsn_enqueue_editor_assets() {
 		VSN_PLUGIN_URL . 'assets/editor.css',
 		array( 'vsn-frontend' ),
 		VSN_VERSION
-	);
-	wp_enqueue_script(
-		'vsn-editor',
-		VSN_PLUGIN_URL . 'assets/editor.js',
-		array( 'wp-blocks', 'wp-dom-ready' ),
-		VSN_VERSION,
-		true
 	);
 }
 add_action( 'enqueue_block_editor_assets', 'vsn_enqueue_editor_assets' );

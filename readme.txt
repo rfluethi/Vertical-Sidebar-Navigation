@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.8.3
+Stable tag: 0.8.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,17 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Changelog ==
 
+= 0.8.4 =
+* Accessibility pass on the mobile push-down navigation and submenu toggles:
+  * Pressing Escape while the mobile navigation is open now closes it and returns focus to the hamburger button. Opening the navigation moves focus to the first link inside it. The Escape listener is bound only while the navigation is open. (It remains a non-modal push-down — no focus trap.)
+  * The collapsed mobile navigation is now marked `inert`, so its links — including any auto-opened submenus — are removed from the tab order and the accessibility tree while hidden, and restored when it opens.
+  * Has-child submenu toggles now respond to Space and Enter from the keyboard even when rendered as `<a href="#">` (Pattern B with link markup), not only as `<button>`. Space no longer scrolls the page.
+  * Added `prefers-reduced-motion: reduce` support: the push-down expand/collapse animation and the disclosure-arrow rotation are disabled for users who prefer reduced motion.
+* The open mobile navigation no longer clips menus taller than the viewport.
+* Mobile-target ids are now deterministic (`vsn-target-<index>`), only suffixed on a genuine id collision, instead of embedding a timestamp.
+* Stopped enqueuing the empty `editor.js` stub on editor screens — no more pointless empty asset request. `editor.css` enqueuing is unchanged.
+* Removed the legacy `is-style-vnav-sidebar` alias from the selectors. Only `is-style-vsn-sidebar` (the registered block style) remains. Content saved under the old class name is no longer styled — re-apply the "Vertical Sidebar" style to any such navigation block.
+
 = 0.8.3 =
 * Reordered the colour fallback chain for `--vsn-color-active` and `--vsn-color-text-hover` to prefer `accent-2` over `accent-1`. Stock palettes in Twenty Twenty-Four / Twenty Twenty-Five define `accent-1` as a saturated yellow / orange that reads poorly as an active-state highlight. `accent-1` is kept later in the chain so themes without an `accent-2` slug still get a coloured highlight.
 
@@ -218,7 +229,7 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * Repository tidy-up: SVG sources for icon / banner / screenshot moved out of `.wordpress-org/` (which keeps only the rendered PNGs that WordPress.org uses) into a separate workspace folder. No effect on the distributed plugin.
 
 = 0.8.1 =
-* Plugin Check fixes ahead of submission. `Tested up to` raised to 6.9. Short Description trimmed under 150 characters. `load_plugin_textdomain()` removed — for WordPress.org-hosted plugins the platform loads translations automatically since WordPress 4.6, and an explicit call now produces a "discouraged function" warning.
+* Plugin Check fixes ahead of submission. `Tested up to` raised to 7.0. Short Description trimmed under 150 characters. `load_plugin_textdomain()` removed — for WordPress.org-hosted plugins the platform loads translations automatically since WordPress 4.6, and an explicit call now produces a "discouraged function" warning.
 * Repository housekeeping for GitHub: `README.md` (developer-facing), `CONTRIBUTING.md`, and `.wordpress-org/` assets (icon, banner, screenshot — both SVG sources and PNG renders).
 
 = 0.8.0 =
@@ -303,6 +314,9 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * No front-end visual behavior yet — that ships in iteration 1.
 
 == Upgrade Notice ==
+
+= 0.8.4 =
+Accessibility improvements to the mobile navigation: Escape-to-close with focus return, focus-on-open, the collapsed nav is now keyboard-inert, keyboard-activated submenu toggles, and reduced-motion support. No visual or configuration changes.
 
 = 0.8.3 =
 The active link colour now defaults to `accent-2` instead of `accent-1`, which reads better on Twenty Twenty-Four / Twenty Twenty-Five.

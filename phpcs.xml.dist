@@ -2,10 +2,20 @@
 <ruleset name="vertical-sidebar-navigation">
 	<description>PHPCS rules for Vertical Sidebar Navigation.</description>
 
-	<file>./vertical-sidebar-navigation.php</file>
+	<!-- Scan the whole tree so any future PHP files are covered, not just
+	     the main plugin file. Build / dependency / test dirs are excluded
+	     below. -->
+	<file>.</file>
 
 	<!-- tests/ is excluded from PHPCS; test files do not need to follow
-	     WordPress Coding Standards strictly (no doc comments, etc.) -->
+	     WordPress Coding Standards strictly (no doc comments, etc.).
+	     vendor/ and node_modules/ are third-party; build/ and dist/ are
+	     generated artefacts. -->
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/dist/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>

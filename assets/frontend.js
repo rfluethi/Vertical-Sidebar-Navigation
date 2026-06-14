@@ -62,7 +62,7 @@
 	}
 
 	/**
-	 * Walks from a "current" element up to the nearest `:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)`
+	 * Walks from a "current" element up to the nearest `.is-style-vsn-sidebar`
 	 * container, marking every `.has-child` `<li>` ancestor with `vsn-open`.
 	 *
 	 * @param {Element} startEl Element marked as current.
@@ -92,7 +92,7 @@
 	 *   - `[aria-current="page"]` (link itself, set by core for some link types)
 	 */
 	function vsnAutoOpenPath() {
-		const containers = document.querySelectorAll( ':is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)' );
+		const containers = document.querySelectorAll( '.is-style-vsn-sidebar' );
 		containers.forEach( function( container ) {
 			const currents = container.querySelectorAll(
 				'.current-menu-item, .current-menu-ancestor, [aria-current="page"]',
@@ -109,7 +109,7 @@
 	 */
 	function vsnInitToggles() {
 		const toggles = document.querySelectorAll(
-			':is(.is-style-vsn-sidebar, .is-style-vnav-sidebar) .has-child > .wp-block-navigation-item__content',
+			'.is-style-vsn-sidebar .has-child > .wp-block-navigation-item__content',
 		);
 
 		toggles.forEach( function( toggle ) {
@@ -133,11 +133,37 @@
 				item.classList.contains( 'vsn-open' ) ? 'true' : 'false',
 			);
 
+			// Guard against double-binding if vsnInitToggles runs twice.
+			if ( toggle.dataset.vsnBound === 'true' ) {
+				return;
+			}
+			toggle.dataset.vsnBound = 'true';
+
+			function vsnToggleItem() {
+				const isOpen = item.classList.toggle( 'vsn-open' );
+				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+			}
+
 			toggle.addEventListener( 'click', function( event ) {
 				event.preventDefault();
 				event.stopPropagation();
-				const isOpen = item.classList.toggle( 'vsn-open' );
-				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+				vsnToggleItem();
+			} );
+
+			// Keyboard activation. For a native <button> the browser already
+			// synthesises a click on Space / Enter, so this is a harmless
+			// no-op there. But when the toggle is an <a href="#"> the browser
+			// does NOT fire click on Space — only Enter — so we handle both
+			// keys here. preventDefault on Space stops the page from scrolling.
+			toggle.addEventListener( 'keydown', function( event ) {
+				if ( toggle.tagName === 'BUTTON' ) {
+					return;
+				}
+				if ( event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter' ) {
+					event.preventDefault();
+					event.stopPropagation();
+					vsnToggleItem();
+				}
 			} );
 		} );
 	}
@@ -152,7 +178,7 @@
 		'</svg>';
 
 	/**
-	 * Find every outermost `:is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)` element on the page
+	 * Find every outermost `.is-style-vsn-sidebar` element on the page
 	 * (i.e., one with no styled ancestor — handles the case where core
 	 * applies the class to BOTH `<nav>` and inner `<ul>`), mark it as
 	 * `.vsn-mobile-target`, and inject a hamburger toggle button as its
@@ -160,9 +186,9 @@
 	 * target and keeps `aria-expanded` in sync.
 	 */
 	function vsnInjectMobileBurger() {
-		const all = document.querySelectorAll( ':is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)' );
+		const all = document.querySelectorAll( '.is-style-vsn-sidebar' );
 		const outermost = Array.from( all ).filter( function( el ) {
-			return ! ( el.parentElement && el.parentElement.closest( ':is(.is-style-vsn-sidebar, .is-style-vnav-sidebar)' ) );
+			return ! ( el.parentElement && el.parentElement.closest( '.is-style-vsn-sidebar' ) );
 		} );
 
 		outermost.forEach( function( target, i ) {
@@ -172,9 +198,19 @@
 			}
 			target.classList.add( 'vsn-mobile-target' );
 
-			// Make sure the target has an id for aria-controls.
+			// Make sure the target has an id for aria-controls. Use a stable,
+			// deterministic id derived from the index; only add a suffix if
+			// that id is genuinely already taken by another element.
 			if ( ! target.id ) {
-				target.id = 'vsn-target-' + i + '-' + Date.now();
+				let candidate = 'vsn-target-' + i;
+				if ( document.getElementById( candidate ) ) {
+					let suffix = 2;
+					while ( document.getElementById( candidate + '-' + suffix ) ) {
+						suffix += 1;
+					}
+					candidate = candidate + '-' + suffix;
+				}
+				target.id = candidate;
 			}
 
 			const burger = document.createElement( 'button' );
@@ -199,9 +235,58 @@
 				target.parentNode.insertBefore( burger, target );
 			}
 
+			// Initial state: the nav is collapsed on load at mobile widths.
+			// `inert` removes the collapsed (clipped) subtree from the tab
+			// order AND the accessibility tree, so its links — including any
+			// auto-opened submenus — are not focusable while hidden. It is
+			// removed when the nav opens and re-applied when it closes. On
+			// desktop the CSS reveals the nav regardless; `inert` is harmless
+			// there because the burger is hidden and the open/close toggle is
+			// never invoked, so the initial collapsed `inert` is cleared the
+			// first time the user opens it. To avoid leaving a desktop nav
+			// inert, only apply it when the burger is actually displayed.
+			const burgerVisible = window.getComputedStyle( burger ).display !== 'none';
+			if ( burgerVisible && ! target.classList.contains( 'vsn-mobile-open' ) ) {
+				target.setAttribute( 'inert', '' );
+			}
+
+			// Escape handler — installed only while the nav is open so it is
+			// not always active. Closes the nav and returns focus to burger.
+			function vsnOnKeydown( event ) {
+				if ( event.key === 'Escape' || event.key === 'Esc' ) {
+					vsnCloseMobile();
+					burger.focus();
+				}
+			}
+
+			function vsnOpenMobile() {
+				target.classList.add( 'vsn-mobile-open' );
+				target.removeAttribute( 'inert' );
+				burger.setAttribute( 'aria-expanded', 'true' );
+				document.addEventListener( 'keydown', vsnOnKeydown );
+				// Move focus to the first focusable link inside the target.
+				// This is a non-modal push-down, so we do NOT trap focus.
+				const firstLink = target.querySelector(
+					'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+				);
+				if ( firstLink ) {
+					firstLink.focus();
+				}
+			}
+
+			function vsnCloseMobile() {
+				target.classList.remove( 'vsn-mobile-open' );
+				target.setAttribute( 'inert', '' );
+				burger.setAttribute( 'aria-expanded', 'false' );
+				document.removeEventListener( 'keydown', vsnOnKeydown );
+			}
+
 			burger.addEventListener( 'click', function() {
-				const isOpen = target.classList.toggle( 'vsn-mobile-open' );
-				burger.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+				if ( target.classList.contains( 'vsn-mobile-open' ) ) {
+					vsnCloseMobile();
+				} else {
+					vsnOpenMobile();
+				}
 			} );
 		} );
 	}
