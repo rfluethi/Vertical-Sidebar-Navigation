@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.8.4
+Stable tag: 0.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ The plugin only adds the block style and the matching frontend behaviour (submen
 
 * Pure block-style approach. No custom block, no Inspector additions, no React extension. Robust against WordPress core updates.
 * Block-theme only. The plugin refuses to activate on classic themes and shows a clear notice if the active theme stops being a block theme.
-* Hierarchical disclosure: only the top level is visible by default. Children expand on click. Multiple submenus can stay open at the same time.
+* Hierarchical disclosure: only the top level is visible by default. Children expand on click. Multiple submenus can stay open at the same time — or one at a time via the optional accordion mode (see below).
 * Auto-open of the current path: when a deep page is loaded, the navigation is already opened along the path to that page — same UX as make.wordpress.org/training/handbook.
 * Mobile push-down. Below the mobile breakpoint a hamburger button collapses the navigation and expands it in place — no off-canvas overlay, no body-scroll lock, no modal backdrop.
 * Theme-driven colours via CSS custom properties. No hard-coded colours anywhere — works out of the box on Twenty Twenty-{Three,Four,Five} and any third-party block theme.
@@ -59,6 +59,12 @@ A minimal block-theme template snippet:
 * **Off (Pattern A, make.wordpress.org/handbook style):** clicking a parent navigates to that page. The submenu opens automatically on the destination page via the auto-open path mechanism. Good for documentation sites where parents have their own content.
 
 The plugin works correctly with both — pick whichever fits your content model.
+
+= Accordion mode (optional) =
+
+By default several submenus can be open at the same time. If you prefer **one open submenu per level** (an accordion), add the CSS class `vsn-accordion` to the navigation block: select the Navigation block, open the block sidebar's "Advanced" panel, and add `vsn-accordion` under "Additional CSS class(es)". The class can sit on the navigation block itself or on any ancestor wrapper.
+
+With the class present, opening a submenu closes any open sibling submenu at the same level (and the open submenus nested inside it). Without the class nothing changes, so both behaviours remain available — per navigation block. The auto-open path to the current page is unaffected (it only opens one chain of ancestors, never siblings).
 
 = CSS custom properties =
 
@@ -210,7 +216,8 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Changelog ==
 
-= 0.8.4 =
+= 0.9.0 =
+* New: optional **accordion mode**. Add the CSS class `vsn-accordion` to the navigation block (Advanced → Additional CSS class(es)); opening a submenu then closes its open siblings at the same level — one open submenu per level. Without the class the original behaviour (several submenus open at once) is unchanged, so both variants are available.
 * Accessibility pass on the mobile push-down navigation and submenu toggles:
   * Pressing Escape while the mobile navigation is open now closes it and returns focus to the hamburger button. Opening the navigation moves focus to the first link inside it. The Escape listener is bound only while the navigation is open. (It remains a non-modal push-down — no focus trap.)
   * The collapsed mobile navigation is now marked `inert`, so its links — including any auto-opened submenus — are removed from the tab order and the accessibility tree while hidden, and restored when it opens.
@@ -315,8 +322,8 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Upgrade Notice ==
 
-= 0.8.4 =
-Accessibility improvements to the mobile navigation: Escape-to-close with focus return, focus-on-open, the collapsed nav is now keyboard-inert, keyboard-activated submenu toggles, and reduced-motion support. No visual or configuration changes.
+= 0.9.0 =
+New optional accordion mode (add the `vsn-accordion` class) plus accessibility improvements to the mobile navigation (Escape-to-close with focus return, focus-on-open, collapsed nav is keyboard-inert, keyboard-activated submenu toggles, reduced-motion). The unregistered legacy `is-style-vnav-sidebar` alias was removed — re-apply the "Vertical Sidebar" style to any navigation still using the old class.
 
 = 0.8.3 =
 The active link colour now defaults to `accent-2` instead of `accent-1`, which reads better on Twenty Twenty-Four / Twenty Twenty-Five.

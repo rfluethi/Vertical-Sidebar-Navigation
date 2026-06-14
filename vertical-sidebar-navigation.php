@@ -3,7 +3,7 @@
  * Plugin Name:       Vertical Sidebar Navigation
  * Plugin URI:        https://github.com/rfluethi/vertical-sidebar-navigation
  * Description:       Adds a "Vertical Sidebar" block style to the core/navigation block, with hierarchical disclosure, automatic open-path-to-current-page, and a mobile push-down hamburger that does not overlay content.
- * Version:           0.8.4
+ * Version:           0.9.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Rico Lüthi
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin version constant. Used to bust asset caches.
  */
-define( 'VSN_VERSION', '0.8.4' );
+define( 'VSN_VERSION', '0.9.0' );
 
 /**
  * Plugin file path constant. Used for activation hooks.

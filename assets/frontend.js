@@ -104,6 +104,48 @@
 	}
 
 	/**
+	 * Close a single has-child item: clear its `vsn-open` state and sync the
+	 * `aria-expanded` of its own toggle.
+	 *
+	 * @param {Element} item The has-child list item to close.
+	 */
+	function vsnCloseItem( item ) {
+		item.classList.remove( 'vsn-open' );
+		const toggle = item.querySelector(
+			':scope > .wp-block-navigation-item__content',
+		);
+		if ( toggle && toggle.hasAttribute( 'aria-expanded' ) ) {
+			toggle.setAttribute( 'aria-expanded', 'false' );
+		}
+	}
+
+	/**
+	 * Accordion helper: close every open sibling of `item` at the same level,
+	 * plus any open submenus nested inside those siblings. Used only when the
+	 * navigation opted into accordion mode (the `vsn-accordion` class).
+	 *
+	 * @param {Element} item The has-child item that was just opened.
+	 */
+	function vsnCloseSiblings( item ) {
+		const list = item.parentElement;
+		if ( ! list ) {
+			return;
+		}
+		Array.prototype.forEach.call( list.children, function( sibling ) {
+			if (
+				sibling === item ||
+				! sibling.classList.contains( 'vsn-open' )
+			) {
+				return;
+			}
+			sibling
+				.querySelectorAll( '.has-child.vsn-open' )
+				.forEach( vsnCloseItem );
+			vsnCloseItem( sibling );
+		} );
+	}
+
+	/**
 	 * Bind click handlers on toggle elements. Init aria-expanded from
 	 * whatever vsn-open state vsnAutoOpenPath has already set.
 	 */
@@ -139,9 +181,18 @@
 			}
 			toggle.dataset.vsnBound = 'true';
 
+			// Accordion opt-in: when the navigation (or any ancestor) carries
+			// the `vsn-accordion` class, opening a submenu closes its open
+			// siblings at the same level. Without the class the original
+			// behaviour (several submenus open at once) is kept.
+			const vsnAccordion = !! toggle.closest( '.vsn-accordion' );
+
 			function vsnToggleItem() {
 				const isOpen = item.classList.toggle( 'vsn-open' );
 				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+				if ( isOpen && vsnAccordion ) {
+					vsnCloseSiblings( item );
+				}
 			}
 
 			toggle.addEventListener( 'click', function( event ) {
