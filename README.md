@@ -5,8 +5,6 @@
 A WordPress plugin that adds a **Vertical Sidebar** block style to the
 `core/navigation` block, with hierarchical disclosure, automatic open-path-to-current-page, and a mobile push-down hamburger that does not overlay content.
 
-Inspired by the navigation on [make.wordpress.org/training/handbook](https://make.wordpress.org/training/handbook/).
-
 ## What it does
 
 - Single block style on `core/navigation` — no custom block, no Inspector additions.
