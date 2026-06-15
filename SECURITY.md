@@ -14,7 +14,7 @@ latest released version only.
 
 Please **do not** open a public GitHub issue for security problems.
 
-Report privately by email to **mail@rfluethi.com** with:
+Report privately by email to **<mail@rfluethi.com>** with:
 
 - a description of the issue and its impact,
 - steps to reproduce (a minimal example helps),

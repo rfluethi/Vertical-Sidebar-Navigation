@@ -27,7 +27,7 @@ Examples of unacceptable behaviour:
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be
-reported to the maintainer at **mail@rfluethi.com**. All complaints will be
+reported to the maintainer at **<mail@rfluethi.com>**. All complaints will be
 reviewed and investigated promptly and fairly.
 
 ## Attribution
