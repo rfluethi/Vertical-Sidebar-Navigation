@@ -67,8 +67,8 @@ jobs:
           tools: composer:v2
           extensions: mysqli
 
-      - name: Composer install
-        run: composer install --no-progress
+      - name: Composer install (update lock to include phpunit-polyfills)
+        run: composer update --no-progress
 
       - name: Install WordPress test suite
         run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest

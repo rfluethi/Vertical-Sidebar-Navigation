@@ -15,6 +15,12 @@ if ( ! file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 	exit( 1 );
 }
 
+// The WP test suite requires the Yoast PHPUnit Polyfills. Point the WP
+// bootstrap at the Composer-installed copy so it can load them.
+if ( ! defined( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) ) {
+	define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__, 2 ) . '/vendor/yoast/phpunit-polyfills' );
+}
+
 require_once $_tests_dir . '/includes/functions.php';
 
 /**
