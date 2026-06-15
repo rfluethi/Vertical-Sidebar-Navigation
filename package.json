@@ -21,6 +21,6 @@
 		"@wordpress/stylelint-config": "^23.0.0",
 		"eslint": "^8.57.0",
 		"markdownlint-cli": "^0.42.0",
-		"stylelint": "^16.0.0"
+		"stylelint": "^17.13.0"
 	}
 }
