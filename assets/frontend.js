@@ -216,13 +216,27 @@
 	}
 
 	/**
-	 * Inline SVG markup for the hamburger icon used inside the mobile burger
-	 * button. Three horizontal bars, currentcolor.
+	 * Build the hamburger icon as a real SVG node (three horizontal bars,
+	 * currentcolor). Created via DOM APIs rather than innerHTML so no markup
+	 * string is ever parsed into the page — there is no user input here, but
+	 * avoiding innerHTML keeps the code clear of XSS-lint/audit flags.
+	 *
+	 * @return {SVGSVGElement} The icon element.
 	 */
-	const VSN_BURGER_SVG =
-		'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
-		'<path d="M3 7h18v2H3zM3 11h18v2H3zM3 15h18v2H3z" fill="currentcolor"/>' +
-		'</svg>';
+	function vsnCreateBurgerIcon() {
+		const SVG_NS = 'http://www.w3.org/2000/svg';
+		const svg = document.createElementNS( SVG_NS, 'svg' );
+		svg.setAttribute( 'viewBox', '0 0 24 24' );
+		svg.setAttribute( 'width', '24' );
+		svg.setAttribute( 'height', '24' );
+		svg.setAttribute( 'aria-hidden', 'true' );
+		svg.setAttribute( 'focusable', 'false' );
+		const path = document.createElementNS( SVG_NS, 'path' );
+		path.setAttribute( 'd', 'M3 7h18v2H3zM3 11h18v2H3zM3 15h18v2H3z' );
+		path.setAttribute( 'fill', 'currentcolor' );
+		svg.appendChild( path );
+		return svg;
+	}
 
 	/**
 	 * Find every outermost `.is-style-vsn-sidebar` element on the page, mark it
@@ -274,20 +288,10 @@
 				target.classList.contains( 'vsn-mobile-open' ) ? 'true' : 'false',
 			);
 			burger.setAttribute( 'aria-controls', target.id );
-			burger.innerHTML = VSN_BURGER_SVG;
+			burger.appendChild( vsnCreateBurgerIcon() );
 
 			if ( target.parentNode ) {
 				target.parentNode.insertBefore( burger, target );
-			}
-
-			// Initial state: the nav is collapsed on load at mobile widths.
-			// `inert` removes the collapsed subtree from the tab order AND the
-			// accessibility tree while hidden, and is removed when the nav
-			// opens. Only apply it when the burger is actually displayed so a
-			// desktop nav is never left inert.
-			const burgerVisible = window.getComputedStyle( burger ).display !== 'none';
-			if ( burgerVisible && ! target.classList.contains( 'vsn-mobile-open' ) ) {
-				target.setAttribute( 'inert', '' );
 			}
 
 			// Escape handler — installed only while the nav is open so it is
@@ -328,6 +332,40 @@
 					vsnOpenMobile();
 				}
 			} );
+
+			// Keep `inert` and the open state in sync with the viewport, not
+			// just with the initial page load. Without this, resizing from
+			// desktop to mobile (or vice versa) without a reload would leave
+			// the collapsed-but-not-inert navigation keyboard/screen-reader
+			// reachable on mobile, or a stale `inert` on desktop. The media
+			// query mirrors the CSS breakpoint (max-width: 781px).
+			const mql = window.matchMedia( '(max-width: 781px)' );
+
+			function vsnSyncViewport() {
+				if ( mql.matches ) {
+					// Mobile: collapsed unless the user explicitly opened it.
+					if ( ! target.classList.contains( 'vsn-mobile-open' ) ) {
+						target.setAttribute( 'inert', '' );
+						burger.setAttribute( 'aria-expanded', 'false' );
+					}
+				} else {
+					// Desktop: the nav is always visible, so it must never be
+					// inert; drop any leftover open/escape state from mobile.
+					target.removeAttribute( 'inert' );
+					target.classList.remove( 'vsn-mobile-open' );
+					document.removeEventListener( 'keydown', vsnOnKeydown );
+					burger.setAttribute( 'aria-expanded', 'false' );
+				}
+			}
+
+			// Initial sync (replaces the old one-shot getComputedStyle check).
+			vsnSyncViewport();
+			if ( typeof mql.addEventListener === 'function' ) {
+				mql.addEventListener( 'change', vsnSyncViewport );
+			} else if ( typeof mql.addListener === 'function' ) {
+				// Safari < 14 fallback.
+				mql.addListener( vsnSyncViewport );
+			}
 		} );
 	}
 

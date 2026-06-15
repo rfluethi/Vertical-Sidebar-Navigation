@@ -1,5 +1,7 @@
 # Vertical Sidebar Navigation
 
+[![CI](https://github.com/rfluethi/vertical-sidebar-navigation/actions/workflows/ci.yml/badge.svg)](https://github.com/rfluethi/vertical-sidebar-navigation/actions/workflows/ci.yml)
+
 A WordPress plugin that adds a **Vertical Sidebar** block style to the
 `core/navigation` block, with hierarchical disclosure, automatic open-path-to-current-page, and a mobile push-down hamburger that does not overlay content.
 

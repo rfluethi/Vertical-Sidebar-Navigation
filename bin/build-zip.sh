@@ -43,14 +43,16 @@ PHP_HEADER="${ROOT_DIR}/${PLUGIN_SLUG}.php"
 
 VERSION="$( grep -E '^Stable tag:' "${README}" | head -n1 | sed -E 's/^Stable tag:[[:space:]]*//' | tr -d '[:space:]' )"
 PHP_VERSION="$( grep -E '^[[:space:]]*\*[[:space:]]*Version:' "${PHP_HEADER}" | head -n1 | sed -E 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//' | tr -d '[:space:]' )"
+CONST_VERSION="$( grep -E "define\(\s*'VSN_VERSION'" "${PHP_HEADER}" | head -n1 | sed -E "s/.*'VSN_VERSION'[[:space:]]*,[[:space:]]*'([^']+)'.*/\1/" )"
+PKG_VERSION="$( grep -E '"version"' "${ROOT_DIR}/package.json" | head -n1 | sed -E 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' )"
 
 if [ -z "${VERSION}" ]; then
 	echo "ERROR: Could not read Stable tag from readme.txt" >&2
 	exit 1
 fi
 
-if [ "${VERSION}" != "${PHP_VERSION}" ]; then
-	echo "ERROR: Version mismatch — readme.txt='${VERSION}' vs ${PLUGIN_SLUG}.php='${PHP_VERSION}'" >&2
+if [ "${VERSION}" != "${PHP_VERSION}" ] || [ "${VERSION}" != "${CONST_VERSION}" ] || [ "${VERSION}" != "${PKG_VERSION}" ]; then
+	echo "ERROR: Version mismatch — readme.txt='${VERSION}', ${PLUGIN_SLUG}.php header='${PHP_VERSION}', VSN_VERSION='${CONST_VERSION}', package.json='${PKG_VERSION}'" >&2
 	exit 1
 fi
 

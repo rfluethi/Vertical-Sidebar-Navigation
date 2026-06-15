@@ -32,12 +32,13 @@ class Test_Plugin extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Block style registration runs on init.
+	 * Both block styles (default + accordion) are registered on init.
 	 */
 	public function test_block_style_registered() {
 		do_action( 'init' );
 		$styles = WP_Block_Styles_Registry::get_instance()->get_registered_styles_for_block( 'core/navigation' );
 		$names  = array_column( $styles, 'name' );
 		$this->assertContains( 'vsn-sidebar', $names );
+		$this->assertContains( 'vsn-sidebar-accordion', $names );
 	}
 }

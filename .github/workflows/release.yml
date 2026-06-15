@@ -19,11 +19,15 @@ jobs:
           TAG="${GITHUB_REF_NAME#v}"
           README_VERSION=$( grep -E '^Stable tag:' readme.txt | head -n1 | sed -E 's/^Stable tag:[[:space:]]*//' | tr -d '[:space:]' )
           PHP_VERSION=$( grep -E '^[[:space:]]*\*[[:space:]]*Version:' vertical-sidebar-navigation.php | head -n1 | sed -E 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//' | tr -d '[:space:]' )
-          echo "Tag:       v${TAG}"
-          echo "readme:    ${README_VERSION}"
-          echo "php hdr:   ${PHP_VERSION}"
-          if [ "${TAG}" != "${README_VERSION}" ] || [ "${TAG}" != "${PHP_VERSION}" ]; then
-            echo "ERROR: version mismatch between tag, readme.txt, and PHP header." >&2
+          CONST_VERSION=$( grep -E "define\(\s*'VSN_VERSION'" vertical-sidebar-navigation.php | head -n1 | sed -E "s/.*'VSN_VERSION'\s*,\s*'([^']+)'.*/\1/" )
+          PKG_VERSION=$( node -p "require('./package.json').version" )
+          echo "Tag:        v${TAG}"
+          echo "readme:     ${README_VERSION}"
+          echo "php hdr:    ${PHP_VERSION}"
+          echo "VSN_VERSION:${CONST_VERSION}"
+          echo "package:    ${PKG_VERSION}"
+          if [ "${TAG}" != "${README_VERSION}" ] || [ "${TAG}" != "${PHP_VERSION}" ] || [ "${TAG}" != "${CONST_VERSION}" ] || [ "${TAG}" != "${PKG_VERSION}" ]; then
+            echo "ERROR: version mismatch between tag, readme.txt, PHP header, VSN_VERSION, and package.json." >&2
             exit 1
           fi
 

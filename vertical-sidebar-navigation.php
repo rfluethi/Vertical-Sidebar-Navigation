@@ -3,7 +3,7 @@
  * Plugin Name:       Vertical Sidebar Navigation
  * Plugin URI:        https://github.com/rfluethi/vertical-sidebar-navigation
  * Description:       Adds a "Vertical Sidebar" block style to the core/navigation block, with hierarchical disclosure, automatic open-path-to-current-page, and a mobile push-down hamburger that does not overlay content.
- * Version:           0.9.1
+ * Version:           0.9.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Rico Lüthi
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin version constant. Used to bust asset caches.
  */
-define( 'VSN_VERSION', '0.9.1' );
+define( 'VSN_VERSION', '0.9.2' );
 
 /**
  * Plugin file path constant. Used for activation hooks.
@@ -172,10 +172,10 @@ add_action( 'wp_enqueue_scripts', 'vsn_enqueue_frontend_script' );
  * (e.g. compensating for editor-side wrappers) and loads only on the editor
  * admin pages.
  *
- * Note: `editor.js` is currently an empty stub, so it is intentionally NOT
- * enqueued — enqueuing it would issue a pointless empty asset request on
- * every editor screen. Re-add the `wp_enqueue_script()` call once the script
- * has real editor-only behaviour.
+ * There is no editor-only JavaScript: the editor preview is intentionally
+ * non-interactive (the editor's own block-selection handling would conflict
+ * with our toggle / auto-open / burger logic). If editor-only behaviour is
+ * ever needed, add an `assets/editor.js` and enqueue it here.
  *
  * @return void
  */

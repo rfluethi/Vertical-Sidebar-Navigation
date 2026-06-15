@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.9.1
+Stable tag: 0.9.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,12 +92,12 @@ Note: the resting link colour and background are intentionally **not** `--vsn-*`
 
 Layout:
 
-* `--vsn-indent` — left padding added per hierarchy level. Default: `1rem`.
+* `--vsn-indent` — indentation added per hierarchy level. Default: one arrow column, `calc(var(--vsn-arrow-size) + var(--vsn-arrow-gap))`. Keeping it at one arrow column is what lines a leaf child's label up under its parent's label.
 * `--vsn-row-gap` — vertical spacing between rows. Default: `0.25rem`.
 * `--vsn-link-padding-block` — top / bottom padding per link. Default: `0.125em`.
 * `--vsn-link-padding-inline` — left / right padding per link. Default: `0`.
 * `--vsn-arrow-size` — square size of the disclosure arrow. Default: `0.75em`.
-* `--vsn-arrow-gap` — gap between arrow and link text. Default: `0.4em`.
+* `--vsn-arrow-gap` — gap between arrow and link text. Default: `0.45em`.
 
 Motion:
 
@@ -111,6 +111,8 @@ Active-state bar:
 
 * `--vsn-active-border-width` — width of the left bar marking the current page. Default: `3px`. Set to `0` to disable the bar entirely (e.g. for a theme that conveys the active state purely by colour).
 * `--vsn-active-border-color` — colour of that bar. Default: `currentcolor` (the link's own text colour), so it needs no palette accent and works on any theme.
+* `--vsn-active-bar-height` — height of the bar. Default: `1em` (exactly one text line, since the bar is drawn as a pseudo-element rather than a full-height border).
+* `--vsn-active-bar-gap` — gap between the bar and the start of the item (the arrow column), so the bar does not sit flush against the disclosure arrow. Default: `0.45em`.
 
 Example `theme.json` override:
 
@@ -234,6 +236,11 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Changelog ==
 
+= 0.9.2 =
+* Accessibility: the collapsed mobile navigation now stays correctly `inert` after a viewport resize between desktop and mobile without a page reload. Previously, resizing down to mobile could leave the hidden menu links reachable by keyboard and screen readers (and a stale `inert` could linger on desktop). A `matchMedia` listener now keeps the `inert` state and the burger's `aria-expanded` in sync with the breakpoint.
+* Housekeeping: the hamburger icon is now built with DOM APIs instead of an HTML string (no behaviour change). Removed the unused empty `editor.js` stub. Corrected the `--vsn-indent` and `--vsn-arrow-gap` defaults in this readme and documented `--vsn-active-bar-height` / `--vsn-active-bar-gap`.
+* Development (not shipped in the ZIP): CI now also runs PHPUnit and Playwright E2E; the release version check additionally covers `VSN_VERSION` and `package.json`; added SECURITY.md, CODE_OF_CONDUCT.md, issue/PR templates, and Dependabot.
+
 = 0.9.1 =
 * Changed: hierarchy alignment now follows the make.wordpress.org/training/handbook model. A leaf child's label lines up directly under its parent's label, and a parent's disclosure arrow sits under the label of the item above it. Each submenu level is indented by exactly one arrow column (`--vsn-indent`, default `calc(var(--vsn-arrow-size) + var(--vsn-arrow-gap))`). Parents carry the arrow in the text flow; leaf items have no icon, so labels never get pushed sideways and the arrow never overlaps the first letter.
 * Changed: the active-page bar is now a pseudo-element exactly one text line tall (`--vsn-active-bar-height`, default `1em`) instead of spanning the whole item box. New `--vsn-active-bar-gap` (default `0.45em`) sets the distance between the bar and the item. On a leaf the bar sits in the arrow column to the left of the label. `--vsn-active-border-width: 0` still removes the bar entirely.
@@ -347,6 +354,9 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * No front-end visual behavior yet — that ships in iteration 1.
 
 == Upgrade Notice ==
+
+= 0.9.2 =
+Accessibility fix: the collapsed mobile menu now stays inert after resizing between desktop and mobile, so hidden links are no longer keyboard/screen-reader reachable. Plus housekeeping and readme corrections.
 
 = 0.9.1 =
 Handbook-style hierarchy alignment: a leaf child label now lines up under its parent label and arrows no longer overlap the text. The active bar is exactly one line tall with adjustable spacing. Link navigations expand only the current page branch.
