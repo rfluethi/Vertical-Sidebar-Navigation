@@ -1,22 +1,47 @@
 version: 2
 updates:
+  # One grouped PR per ecosystem, monthly, and never a breaking major bump.
+  # Majors (e.g. ESLint 8 -> 10, which drops .eslintrc support) are ignored
+  # so they can be done deliberately by hand instead of breaking CI.
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "ci"
+    groups:
+      github-actions:
+        patterns: [ "*" ]
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "build"
+    groups:
+      dev-dependencies:
+        patterns: [ "*" ]
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
 
   - package-ecosystem: "composer"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    open-pull-requests-limit: 2
     commit-message:
       prefix: "build"
+    groups:
+      dev-dependencies:
+        patterns: [ "*" ]
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
