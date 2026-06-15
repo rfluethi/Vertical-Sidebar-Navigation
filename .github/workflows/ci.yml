@@ -57,6 +57,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install test prerequisites (svn + mysql client)
+        run: sudo apt-get update && sudo apt-get install -y subversion default-mysql-client
+
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -73,45 +76,12 @@ jobs:
       - name: PHPUnit
         run: composer run test
 
-  e2e:
-    name: E2E (Playwright + wp-env)
-    runs-on: ubuntu-latest
-    needs: lint
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: NPM install
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Start wp-env
-        run: npx wp-env start
-
-      - name: Run E2E tests
-        run: npm run test:e2e
-
-      - name: Stop wp-env
-        if: always()
-        run: npx wp-env stop
-
-      - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            tests/e2e/playwright-report/
-          retention-days: 14
-          if-no-files-found: ignore
+  # NOTE: E2E (Playwright + wp-env) is intentionally NOT run in CI yet.
+  # The specs in tests/e2e/specs assume a provisioned demo page at /vsn-demo
+  # with a styled navigation and nested submenus, which no setup step creates.
+  # Re-enable an e2e job here once that fixture is provisioned via wp-cli
+  # (see Dokumentation/Arbeitsliste.md). Run E2E locally with:
+  #   npx wp-env start && npm run test:e2e
 
   build:
     name: Build distribution ZIP

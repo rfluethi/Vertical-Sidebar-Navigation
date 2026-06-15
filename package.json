@@ -11,7 +11,7 @@
 		"lint": "npm run lint:js && npm run lint:css && npm run lint:md",
 		"build:zip": "bash bin/build-zip.sh",
 		"wp-env": "wp-env",
-		"test:e2e": "playwright test",
+		"test:e2e": "playwright test -c tests/e2e/playwright.config.js",
 		"plugin-check": "wp-env run tests-cli wp plugin install plugin-check --activate && wp-env run tests-cli wp plugin check vertical-sidebar-navigation"
 	},
 	"devDependencies": {
