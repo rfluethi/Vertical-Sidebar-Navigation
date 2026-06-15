@@ -15,7 +15,7 @@
 		"plugin-check": "wp-env run tests-cli wp plugin install plugin-check --activate && wp-env run tests-cli wp plugin check vertical-sidebar-navigation"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.47.0",
+		"@playwright/test": "^1.61.0",
 		"@wordpress/env": "^10.0.0",
 		"@wordpress/eslint-plugin": "^21.0.0",
 		"@wordpress/stylelint-config": "^23.0.0",
