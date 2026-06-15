@@ -19,7 +19,7 @@
 		"@wordpress/env": "^10.0.0",
 		"@wordpress/eslint-plugin": "^25.4.0",
 		"@wordpress/stylelint-config": "^23.0.0",
-		"eslint": "^8.57.0",
+		"eslint": "^10.5.0",
 		"markdownlint-cli": "^0.42.0",
 		"stylelint": "^17.13.0"
 	}
