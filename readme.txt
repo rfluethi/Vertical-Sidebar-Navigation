@@ -254,7 +254,7 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * Accessibility pass on the mobile push-down navigation and submenu toggles:
   * Pressing Escape while the mobile navigation is open now closes it and returns focus to the hamburger button. Opening the navigation moves focus to the first link inside it. The Escape listener is bound only while the navigation is open. (It remains a non-modal push-down — no focus trap.)
   * The collapsed mobile navigation is now marked `inert`, so its links — including any auto-opened submenus — are removed from the tab order and the accessibility tree while hidden, and restored when it opens.
-  * Has-child submenu toggles now respond to Space and Enter from the keyboard even when rendered as `<a href="#">` (Pattern B with link markup), not only as `<button>`. Space no longer scrolls the page.
+  * Keyboard operability for has-child parents follows element semantics: in Pattern B ("Open submenus on click") parents are native `<button>` toggles and respond to Space and Enter with `aria-expanded` kept in sync. Placeholder `<a href="#">` parents (a label without its own page) are neutralised to static headings rather than turned into fake toggles, so a screen reader never announces a link that behaves like a button.
   * Added `prefers-reduced-motion: reduce` support: the push-down expand/collapse animation and the disclosure-arrow rotation are disabled for users who prefer reduced motion.
 * The open mobile navigation no longer clips menus taller than the viewport.
 * Mobile-target ids are now deterministic (`vsn-target-<index>`), only suffixed on a genuine id collision, instead of embedding a timestamp.
