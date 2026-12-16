@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.9.2
+Stable tag: 0.9.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -236,6 +236,9 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 
 == Changelog ==
 
+= 0.9.3 =
+* Updates: added the plugin headers for Git Updater, so sites running Git Updater receive new versions from the GitHub releases. No functional change.
+
 = 0.9.2 =
 * Accessibility: the collapsed mobile navigation now stays correctly `inert` after a viewport resize between desktop and mobile without a page reload. Previously, resizing down to mobile could leave the hidden menu links reachable by keyboard and screen readers (and a stale `inert` could linger on desktop). A `matchMedia` listener now keeps the `inert` state and the burger's `aria-expanded` in sync with the breakpoint.
 * Housekeeping: the hamburger icon is now built with DOM APIs instead of an HTML string (no behaviour change). Removed the unused empty `editor.js` stub. Corrected the `--vsn-indent` and `--vsn-arrow-gap` defaults in this readme and documented `--vsn-active-bar-height` / `--vsn-active-bar-gap`.
@@ -354,6 +357,9 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * No front-end visual behavior yet — that ships in iteration 1.
 
 == Upgrade Notice ==
+
+= 0.9.3 =
+Adds update support through the Git Updater plugin. No functional change.
 
 = 0.9.2 =
 Accessibility fix: the collapsed mobile menu now stays inert after resizing between desktop and mobile, so hidden links are no longer keyboard/screen-reader reachable. Plus housekeeping and readme corrections.
