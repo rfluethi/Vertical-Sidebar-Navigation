@@ -20,7 +20,7 @@ In the navigation block's settings, choose **Submenu visibility** (older WordPre
 
 | Setting | Clicking a parent item | Open submenus | Best for |
 | --- | --- | --- | --- |
-| **On click** | Opens or closes its submenu | Several at once, or one per level with the accordion style | Parent items that are only labels |
+| **On click** | Opens or closes its submenu | Several at once. With the accordion style, only the branch you clicked and the branch of the current page | Parent items that are only labels |
 | **On hover** | Goes to the parent's page | Only the branch of the current page | Parent items with their own page |
 
 - **On click:** WordPress turns parent items into buttons, so the menu no longer links to their pages. If a parent has a page, add it again as its first child, for example as "Overview".

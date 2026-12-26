@@ -461,8 +461,11 @@ ul:is(.is-style-vsn-sidebar, .is-style-vsn-sidebar-accordion),
 	}
 
 	/* Default mobile state — navigation collapsed to zero height,
-	 * pushing the rest of the column above into a single visible burger. */
-	.vsn-mobile-target {
+	 * pushing the rest of the column above into a single visible burger.
+	 * PHP sets `vsn-mobile-target` and, in the <head>, `vsn-js`, so this
+	 * applies from the first paint. Without JavaScript there is no burger,
+	 * so the navigation stays open. */
+	.vsn-js .vsn-mobile-target {
 		max-height: 0;
 		overflow: hidden;
 		transition: max-height var( --vsn-transition );

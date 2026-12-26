@@ -4,7 +4,7 @@ Tags: navigation, sidebar, block, vertical, fse
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.9.3
+Stable tag: 0.10.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ The plugin only adds the block style and the matching frontend behaviour (submen
 
 * Pure block-style approach. No custom block, no Inspector additions, no React extension. Robust against WordPress core updates.
 * Block-theme only. The plugin refuses to activate on classic themes and shows a clear notice if the active theme stops being a block theme.
-* Hierarchical disclosure: only the top level is visible by default. Children expand on click. Multiple submenus can stay open at the same time — or one at a time via the optional accordion mode (see below).
+* Hierarchical disclosure: only the top level is visible by default. Children expand on click. Multiple submenus can stay open at the same time — or only the clicked branch plus the branch of the current page via the optional accordion mode (see below).
 * Auto-open of the current path: when a deep page is loaded, the navigation is already opened along the path to that page — same UX as make.wordpress.org/training/handbook.
 * Mobile push-down. Below the mobile breakpoint a hamburger button collapses the navigation and expands it in place — no off-canvas overlay, no body-scroll lock, no modal backdrop.
 * Theme-driven colours via CSS custom properties. No hard-coded colours anywhere — works out of the box on Twenty Twenty-{Three,Four,Five} and any third-party block theme.
@@ -51,7 +51,7 @@ A minimal block-theme template snippet:
 
 (`ref` is your navigation menu's post ID, or just create the menu inline.)
 
-**2. Apply a "Vertical Sidebar" block style.** Edit the navigation, open the right-hand block sidebar's "Styles" tab, and click "Vertical Sidebar" (several submenus may stay open) or "Vertical Sidebar (Accordion)" (one open submenu per level). Both look identical. Save.
+**2. Apply a "Vertical Sidebar" block style.** Edit the navigation, open the right-hand block sidebar's "Styles" tab, and click "Vertical Sidebar" (several submenus may stay open) or "Vertical Sidebar (Accordion)" (only the clicked branch and the branch of the current page stay open). Both look identical. Save.
 
 **3. Decide click behaviour.** In the block sidebar's "Settings" tab this is the submenu setting. Depending on your WordPress version it is labelled either "Open submenus on click" (a toggle) or "Submenu visibility" with the options "On hover" and "On click". "On click" = Pattern B, "On hover" = Pattern A:
 
@@ -67,9 +67,9 @@ The plugin works correctly with both — pick whichever fits your content model 
 Two block styles are available in the "Styles" tab, with the identical sidebar look:
 
 * **Vertical Sidebar** — the default: several submenus can stay open at the same time.
-* **Vertical Sidebar (Accordion)** — opening a submenu closes any open sibling submenu at the same level (and the open submenus nested inside it), so only one submenu per level stays open.
+* **Vertical Sidebar (Accordion)** — opening a submenu closes all others. Only two branches stay open: the one you clicked, including its parent levels, and the one leading to the current page.
 
-Pick whichever you prefer per navigation block — just click the style in the block sidebar's "Styles" tab. The auto-open path to the current page is unaffected (it only opens one chain of ancestors, never siblings).
+Pick whichever you prefer per navigation block — just click the style in the block sidebar's "Styles" tab. The branch of the current page only closes when the visitor closes it.
 
 Advanced alternative: instead of the accordion style you can add the CSS class `vsn-accordion` to the navigation block (or any ancestor) under "Advanced → Additional CSS class(es)". It enables the same accordion behaviour while keeping the plain "Vertical Sidebar" style — handy if you set the class via theme markup rather than the editor.
 
@@ -214,7 +214,7 @@ The plugin highlights items with the class `current-menu-item` on the `<li>`, or
 
 = How do I translate the plugin? =
 
-Use the bundled `.pot` file at `languages/vertical-sidebar-navigation.pot`. Generate a `.po` for your locale (e.g., `vertical-sidebar-navigation-de_DE.po`), translate, and compile with `msgfmt` to `.mo`. WordPress will pick it up automatically based on the site language. The mobile burger's `aria-label` and the block-style picker label are the only user-facing strings.
+Use the bundled `.pot` file at `languages/vertical-sidebar-navigation.pot`. A German translation of the mobile burger's label is included. For other languages, generate a `.po` for your locale (e.g., `vertical-sidebar-navigation-de_DE.po`), translate, and compile with `msgfmt` to `.mo`. WordPress will pick it up automatically based on the site language. The mobile burger's `aria-label` and the block-style picker label are the only user-facing strings.
 
 = What WordPress and PHP versions are supported? =
 
@@ -235,6 +235,14 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 3. Mobile push-down hamburger (placeholder).
 
 == Changelog ==
+
+= 0.10.0 =
+* Changed: in the accordion style, opening a submenu now closes all others except the branch of the current page. Before, it closed only submenus at the same level, including the branch of the current page. The plain "Vertical Sidebar" style still allows several open submenus.
+* Accessibility: `aria-expanded` now always matches what is visible, also on page load, after Escape and when tabbing away. WordPress core and the plugin both managed this state; the plugin now removes core's directives from the submenus of its navigations.
+* Fixed: on mobile, the page no longer jumps while loading. The navigation is collapsed from the first paint, but only if JavaScript is available.
+* Fixed: the navigation stayed blocked for mouse, keyboard and screen readers (`inert`) if a theme moves the mobile breakpoint and shows the navigation below 782 px. The state now follows the visible burger.
+* Without JavaScript, all submenus are shown, so every link stays reachable.
+* Added the German translation of "Toggle navigation".
 
 = 0.9.3 =
 * Updates: added the plugin headers for Git Updater, so sites running Git Updater receive new versions from the GitHub releases. No functional change.
@@ -357,6 +365,9 @@ Because it has to win against core/navigation's default CSS, which uses `visibil
 * No front-end visual behavior yet — that ships in iteration 1.
 
 == Upgrade Notice ==
+
+= 0.10.0 =
+Accessibility and mobile fixes: the submenu state is announced correctly and the page no longer jumps while loading. The accordion style now keeps the branch of the current page open.
 
 = 0.9.3 =
 Adds update support through the Git Updater plugin. No functional change.

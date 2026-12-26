@@ -41,4 +41,20 @@ class Test_Plugin extends WP_UnitTestCase {
 		$this->assertContains( 'vsn-sidebar', $names );
 		$this->assertContains( 'vsn-sidebar-accordion', $names );
 	}
+
+	/**
+	 * Sidebar navigations get the mobile class and lose core's submenu
+	 * directives; other navigations stay untouched.
+	 */
+	public function test_navigation_markup_is_prepared() {
+		$inner = '<ul><li class="has-child" data-wp-on--focusout="x"><button class="wp-block-navigation-submenu__toggle" data-wp-bind--aria-expanded="y">A</button></li></ul></nav>';
+		$html  = vsn_prepare_navigation_markup( '<nav class="is-style-vsn-sidebar" data-wp-interactive="core/navigation">' . $inner );
+		$this->assertStringContainsString( 'vsn-mobile-target', $html );
+		$this->assertStringContainsString( 'data-wp-interactive', $html );
+		$this->assertStringNotContainsString( 'data-wp-on--focusout', $html );
+		$this->assertStringNotContainsString( 'data-wp-bind--aria-expanded', $html );
+
+		$other = '<nav class="wp-block-navigation">' . $inner;
+		$this->assertSame( $other, vsn_prepare_navigation_markup( $other ) );
+	}
 }

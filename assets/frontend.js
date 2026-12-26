@@ -12,7 +12,7 @@
  * The accordion block style only changes behaviour for BUTTON navigations
  * (core's "open submenus on click", where parents are <button>): without it,
  * several submenus can be toggled open at once; with it, opening one closes
- * its siblings (one per level). For link navigations both styles look the same
+ * all others, except the branch of the current page. For link navigations both styles look the same
  * (the handbook behaviour above), because navigation already opens one branch.
  *
  * Init order on each page load:
@@ -52,7 +52,8 @@
 
 	/**
 	 * Walk from a "current" element up to the container, marking every
-	 * `.has-child` `<li>` ancestor with `vsn-open`.
+	 * `.has-child` `<li>` ancestor with `vsn-open`, and with `vsn-current-path`
+	 * so the accordion style can keep this branch open.
 	 *
 	 * @param {Element} startEl Element marked as current.
 	 * @param {Element} stopEl  Container to stop at (inclusive boundary).
@@ -64,7 +65,7 @@
 				el.tagName === 'LI' &&
 				el.classList.contains( 'has-child' )
 			) {
-				el.classList.add( 'vsn-open' );
+				el.classList.add( 'vsn-open', 'vsn-current-path' );
 			}
 			el = el.parentElement;
 		}
@@ -145,27 +146,24 @@
 	}
 
 	/**
-	 * Accordion helper for button navigations: close every open sibling of
-	 * `item` at the same level, plus any open submenus nested inside them.
+	 * Accordion helper for button navigations: close every open submenu of the
+	 * navigation except the branch of `item` (itself and its ancestors) and the
+	 * branch of the current page.
 	 *
 	 * @param {Element} item The has-child item that was just opened.
 	 */
-	function vsnCloseSiblings( item ) {
-		const list = item.parentElement;
-		if ( ! list ) {
-			return;
-		}
-		Array.prototype.forEach.call( list.children, function( sibling ) {
-			if (
-				sibling === item ||
-				! sibling.classList.contains( 'vsn-open' )
-			) {
+	function vsnCloseOthers( item ) {
+		vsnOutermostContainers().forEach( function( container ) {
+			if ( ! container.contains( item ) ) {
 				return;
 			}
-			sibling
-				.querySelectorAll( '.has-child.vsn-open' )
-				.forEach( vsnCloseItem );
-			vsnCloseItem( sibling );
+			container
+				.querySelectorAll( '.has-child.vsn-open:not(.vsn-current-path)' )
+				.forEach( function( other ) {
+					if ( ! other.contains( item ) ) {
+						vsnCloseItem( other );
+					}
+				} );
 		} );
 	}
 
@@ -209,7 +207,7 @@
 				const isOpen = item.classList.toggle( 'vsn-open' );
 				toggle.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
 				if ( isOpen && accordion ) {
-					vsnCloseSiblings( item );
+					vsnCloseOthers( item );
 				}
 			} );
 		} );
@@ -239,8 +237,8 @@
 	}
 
 	/**
-	 * Find every outermost `.is-style-vsn-sidebar` element on the page, mark it
-	 * as `.vsn-mobile-target`, and inject a hamburger toggle button as its
+	 * Find every outermost `.is-style-vsn-sidebar` element on the page, make
+	 * sure it is marked as `.vsn-mobile-target` (PHP normally did), and inject a hamburger toggle button as its
 	 * previous sibling. The burger toggles `.vsn-mobile-open` on the target and
 	 * keeps `aria-expanded` in sync.
 	 */
@@ -252,9 +250,10 @@
 
 		outermost.forEach( function( target, i ) {
 			// Idempotent: skip if a burger is already wired to this target.
-			if ( target.classList.contains( 'vsn-mobile-target' ) ) {
+			if ( target.dataset.vsnBurger === 'true' ) {
 				return;
 			}
+			target.dataset.vsnBurger = 'true';
 			target.classList.add( 'vsn-mobile-target' );
 
 			// Make sure the target has an id for aria-controls. Use a stable,
@@ -337,12 +336,12 @@
 			// just with the initial page load. Without this, resizing from
 			// desktop to mobile (or vice versa) without a reload would leave
 			// the collapsed-but-not-inert navigation keyboard/screen-reader
-			// reachable on mobile, or a stale `inert` on desktop. The media
-			// query mirrors the CSS breakpoint (max-width: 781px).
-			const mql = window.matchMedia( '(max-width: 781px)' );
-
+			// reachable on mobile, or a stale `inert` on desktop. What counts
+			// is whether the burger is displayed, not a fixed width: a theme
+			// may move the breakpoint in CSS, and a visible navigation must
+			// never be inert.
 			function vsnSyncViewport() {
-				if ( mql.matches ) {
+				if ( window.getComputedStyle( burger ).display !== 'none' ) {
 					// Mobile: collapsed unless the user explicitly opened it.
 					if ( ! target.classList.contains( 'vsn-mobile-open' ) ) {
 						target.setAttribute( 'inert', '' );
@@ -358,18 +357,14 @@
 				}
 			}
 
-			// Initial sync (replaces the old one-shot getComputedStyle check).
 			vsnSyncViewport();
-			if ( typeof mql.addEventListener === 'function' ) {
-				mql.addEventListener( 'change', vsnSyncViewport );
-			} else if ( typeof mql.addListener === 'function' ) {
-				// Safari < 14 fallback.
-				mql.addListener( vsnSyncViewport );
-			}
+			window.addEventListener( 'resize', vsnSyncViewport );
 		} );
 	}
 
 	function vsnBoot() {
+		// Normally set in the <head> already; needed if that script is missing.
+		document.documentElement.classList.add( 'vsn-js' );
 		vsnAutoOpenPath();
 		vsnApplyVisibilityModel();
 		vsnInjectMobileBurger();
